@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.db.database import get_db
-from app.models.domain import Word, User, Translation, Folder, word_folder
+from app.models.domain import Word, User, Translation, Folder, word_folder, ReviewState, ReviewLog
 from app.schemas.word import WordCreate
 from app.schemas.folder import WordResponse
 from app.core.security import get_current_user
@@ -74,6 +74,11 @@ def delete_word(word_id: int, db: Session = Depends(get_db), current_user: User 
     word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
     if not word:
         raise HTTPException(status_code=404, detail="Word not found")
+    
+    # Manually delete references to avoid FK constraints
+    db.execute(word_folder.delete().where(word_folder.c.word_id == word_id))
+    db.query(ReviewState).filter(ReviewState.word_id == word_id).delete()
+    db.query(ReviewLog).filter(ReviewLog.word_id == word_id).delete()
     
     db.delete(word)
     db.commit()

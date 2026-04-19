@@ -1,7 +1,7 @@
 'use client';
 import { use } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Check, RotateCw } from 'lucide-react';
 import { useReview } from '@/hooks/useReview';
 import { useKeyPress } from '@/hooks/useKeyPress';

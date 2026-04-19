@@ -8,8 +8,8 @@ from app.db.database import Base
 word_folder = Table(
     'word_folder',
     Base.metadata,
-    Column('word_id', Integer, ForeignKey('words.id'), primary_key=True),
-    Column('folder_id', Integer, ForeignKey('folders.id'), primary_key=True)
+    Column('word_id', Integer, ForeignKey('words.id', ondelete="CASCADE"), primary_key=True),
+    Column('folder_id', Integer, ForeignKey('folders.id', ondelete="CASCADE"), primary_key=True)
 )
 
 class User(Base):
@@ -22,7 +22,7 @@ class User(Base):
 class Folder(Base):
     __tablename__ = "folders"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     name = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
     words = relationship("Word", secondary=word_folder, back_populates="folders")
@@ -30,7 +30,7 @@ class Folder(Base):
 class Word(Base):
     __tablename__ = "words"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     german = Column(String, index=True)
     article = Column(String) # der/die/das
     plural = Column(String, nullable=True)
@@ -49,14 +49,14 @@ class Word(Base):
 class Translation(Base):
     __tablename__ = "translations"
     id = Column(Integer, primary_key=True, index=True)
-    word_id = Column(Integer, ForeignKey("words.id"))
+    word_id = Column(Integer, ForeignKey("words.id", ondelete="CASCADE"))
     translation = Column(String)
     word = relationship("Word", back_populates="translations")
 
 class ReviewState(Base):
     __tablename__ = "review_states"
-    word_id = Column(Integer, ForeignKey("words.id"), primary_key=True)
-    folder_id = Column(Integer, ForeignKey("folders.id"), primary_key=True)
+    word_id = Column(Integer, ForeignKey("words.id", ondelete="CASCADE"), primary_key=True)
+    folder_id = Column(Integer, ForeignKey("folders.id", ondelete="CASCADE"), primary_key=True)
     score = Column(Integer, default=0) # 0 means unreviewed
     review_count = Column(Integer, default=0)
     last_reviewed = Column(DateTime, nullable=True)
@@ -64,7 +64,7 @@ class ReviewState(Base):
 class ReviewLog(Base):
     __tablename__ = "review_logs"
     id = Column(Integer, primary_key=True, index=True)
-    word_id = Column(Integer, ForeignKey("words.id"))
-    folder_id = Column(Integer, ForeignKey("folders.id"))
+    word_id = Column(Integer, ForeignKey("words.id", ondelete="CASCADE"))
+    folder_id = Column(Integer, ForeignKey("folders.id", ondelete="CASCADE"))
     score = Column(Integer)
     reviewed_at = Column(DateTime, default=datetime.utcnow)
