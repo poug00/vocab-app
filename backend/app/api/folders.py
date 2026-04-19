@@ -1,0 +1,85 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from sqlalchemy import func, case
+from typing import List
+from app.db.database import get_db
+from app.models.domain import Folder, User, word_folder, Word, ReviewState
+from app.schemas.folder import FolderResponse, FolderCreate, FolderWithWords
+from app.core.security import get_current_user
+
+router = APIRouter(prefix="/folders", tags=["Folders"])
+
+@router.get("", response_model=List[FolderResponse])
+def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # Subquery to calculate word_count per folder
+    word_count_sub = db.query(
+        word_folder.c.folder_id,
+        func.count(word_folder.c.word_id).label("word_count")
+    ).group_by(word_folder.c.folder_id).subquery()
+
+    # Subquery to calculate learned_count per folder (score >= 4)
+    learned_count_sub = db.query(
+        ReviewState.folder_id,
+        func.count(ReviewState.word_id).label("learned_count")
+    ).filter(ReviewState.score >= 4).group_by(ReviewState.folder_id).subquery()
+
+    folders = db.query(
+        Folder.id,
+        Folder.name,
+        Folder.user_id,
+        Folder.created_at,
+        func.coalesce(word_count_sub.c.word_count, 0).label("word_count"),
+        func.coalesce(learned_count_sub.c.learned_count, 0).label("learned_count")
+    ).outerjoin(
+        word_count_sub, Folder.id == word_count_sub.c.folder_id
+    ).outerjoin(
+        learned_count_sub, Folder.id == learned_count_sub.c.folder_id
+    ).filter(
+        Folder.user_id == current_user.id
+    ).all()
+    
+    # Calculate due_count in Python for simplicity or adjust query
+    result = []
+    for f in folders:
+        # Pydantic will handle the mapping if we convert to dict or use the row
+        folder_dict = {
+            "id": f.id,
+            "name": f.name,
+            "user_id": f.user_id,
+            "created_at": f.created_at,
+            "word_count": f.word_count,
+            "learned_count": f.learned_count,
+            "due_count": f.word_count - f.learned_count
+        }
+        result.append(folder_dict)
+    
+    return result
+
+@router.get("/{folder_id}", response_model=FolderWithWords)
+def get_folder_by_id(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    word_count = len(folder.words)
+    learned_count = db.query(func.count(ReviewState.word_id)).filter(
+        ReviewState.folder_id == folder_id, ReviewState.score >= 4
+    ).scalar() or 0
+    
+    # Attach stats to the object so FolderWithWords (which inherits from FolderResponse) can pick them up
+    folder.word_count = word_count
+    folder.learned_count = learned_count
+    folder.due_count = word_count - learned_count
+    
+    return folder
+
+@router.post("", response_model=FolderResponse)
+def create_folder(folder: FolderCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    new_folder = Folder(name=folder.name, user_id=current_user.id)
+    db.add(new_folder)
+    db.commit()
+    db.refresh(new_folder)
+    new_folder.word_count = 0
+    new_folder.learned_count = 0
+    new_folder.due_count = 0
+    return new_folder
