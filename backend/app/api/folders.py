@@ -83,3 +83,83 @@ def create_folder(folder: FolderCreate, db: Session = Depends(get_db), current_u
     new_folder.learned_count = 0
     new_folder.due_count = 0
     return new_folder
+
+@router.put("/{folder_id}", response_model=FolderResponse)
+def update_folder(folder_id: int, folder_data: FolderCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    folder.name = folder_data.name
+    db.commit()
+    db.refresh(folder)
+    return folder
+
+@router.delete("/{folder_id}")
+def delete_folder(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    db.delete(folder)
+    db.commit()
+    return {"status": "deleted"}
+
+@router.get("/{folder_id}/export")
+def export_folder(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    export_data = {
+        "folder_name": folder.name,
+        "words": []
+    }
+    
+    for word in folder.words:
+        export_data["words"].append({
+            "german": word.german,
+            "article": word.article,
+            "plural": word.plural,
+            "part_of_speech": word.part_of_speech,
+            "example": word.example,
+            "note": word.note,
+            "translations": [t.translation for t in word.translations],
+            "perfekt": word.perfekt,
+            "praeteritum": word.praeteritum,
+            "is_separable": word.is_separable,
+            "is_reflexive": word.is_reflexive
+        })
+        
+    return export_data
+
+@router.post("/{folder_id}/import")
+def import_words(folder_id: int, import_data: List[dict], db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    for word_data in import_data:
+        new_word = Word(
+            user_id=current_user.id,
+            german=word_data.get("german"),
+            article=word_data.get("article"),
+            plural=word_data.get("plural"),
+            part_of_speech=word_data.get("part_of_speech"),
+            example=word_data.get("example"),
+            note=word_data.get("note"),
+            is_separable=word_data.get("is_separable", False),
+            is_reflexive=word_data.get("is_reflexive", False),
+            perfekt=word_data.get("perfekt"),
+            praeteritum=word_data.get("praeteritum")
+        )
+        db.add(new_word)
+        db.flush()
+        
+        for t_str in word_data.get("translations", []):
+            db.add(Translation(word_id=new_word.id, translation=t_str))
+            
+        db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
+        
+    db.commit()
+    return {"status": "imported", "count": len(import_data)}

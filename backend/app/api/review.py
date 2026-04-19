@@ -61,3 +61,23 @@ def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user:
     
     db.commit()
     return {"status": "ok"}
+
+from sqlalchemy import func, cast, Date
+
+@router.get("/stats")
+def get_review_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # Fetch review counts per day for the last 7 days
+    stats = db.query(
+        cast(ReviewLog.reviewed_at, Date).label("date"),
+        func.count(ReviewLog.id).label("count")
+    ).join(
+        Folder, ReviewLog.folder_id == Folder.id
+    ).filter(
+        Folder.user_id == current_user.id
+    ).group_by(
+        cast(ReviewLog.reviewed_at, Date)
+    ).order_by(
+        cast(ReviewLog.reviewed_at, Date)
+    ).limit(7).all()
+    
+    return [{"date": str(s.date), "count": s.count} for s in stats]

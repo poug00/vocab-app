@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { motion } from 'framer-motion';
-import { Book, Clock, GraduationCap, ChevronRight } from 'lucide-react';
+import { Book, Clock, GraduationCap, ChevronRight, Edit2, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 
 interface FolderCardProps {
@@ -13,11 +13,30 @@ interface FolderCardProps {
     learned_count: number;
     due_count: number;
   };
+  onRename?: (newName: string) => void;
+  onDelete?: () => void;
 }
 
-export const FolderCard = memo(({ folder }: FolderCardProps) => {
+export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps) => {
   const learnedPercentage = Math.round((folder.learned_count / (folder.word_count || 1)) * 100);
   const hasDueItems = folder.due_count > 0;
+
+  const handleRename = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const newName = prompt('Neuer Name für den Ordner:', folder.name);
+    if (newName && newName.trim() !== folder.name) {
+      onRename?.(newName.trim());
+    }
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirm(`Bist du sicher, dass du den Ordner "${folder.name}" löschen möchtest?`)) {
+      onDelete?.();
+    }
+  };
 
   return (
     <Link href={`/folders/${folder.id}`} className="block h-full group focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-[32px] transition-all">
@@ -27,12 +46,29 @@ export const FolderCard = memo(({ folder }: FolderCardProps) => {
         className="h-full"
       >
         <Card className="relative overflow-hidden h-full flex flex-col p-8 border-2 border-transparent group-hover:border-indigo-100 dark:group-hover:border-indigo-500/20 transition-all shadow-lg shadow-slate-200/50 dark:shadow-none bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-800/50">
-          {/* Background Decorative Element */}
           <div className="absolute -top-12 -right-12 w-32 h-32 bg-indigo-50 dark:bg-indigo-500/5 rounded-full blur-3xl group-hover:bg-indigo-100 transition-colors" />
           
           <div className="flex justify-between items-start mb-8 relative z-10">
-            <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5 group-hover:text-indigo-600 transition-colors">
-              <Book className="w-5 h-5" />
+            <div className="flex gap-2">
+              <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5 group-hover:text-indigo-600 transition-colors">
+                <Book className="w-5 h-5" />
+              </div>
+              <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
+                <button 
+                  onClick={handleRename}
+                  className="p-3 text-slate-400 hover:text-indigo-600 transition-colors"
+                  title="Umbenennen"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={handleDelete}
+                  className="p-3 text-slate-400 hover:text-rose-500 transition-colors"
+                  title="Löschen"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             <div className="flex flex-col items-end">
               <span className="text-3xl font-black text-slate-200 group-hover:text-indigo-500/20 transition-colors tabular-nums dark:text-white/5 dark:group-hover:text-indigo-400/20">

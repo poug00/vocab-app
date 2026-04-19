@@ -21,10 +21,30 @@ export function useFolders() {
     }
   });
 
+  const deleteFolder = useMutation({
+    mutationFn: async (id: string) => {
+      return api.delete(`/folders/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
+    }
+  });
+
+  const updateFolder = useMutation({
+    mutationFn: async ({ id, name }: { id: string, name: string }) => {
+      return api.put(`/folders/${id}`, { name });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
+    }
+  });
+
   return {
     folders,
     isLoading,
     error,
-    createFolder
+    createFolder,
+    deleteFolder,
+    updateFolder
   };
 }

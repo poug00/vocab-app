@@ -50,3 +50,31 @@ def add_word_to_folder(folder_id: int, word_id: int, db: Session = Depends(get_d
     db.execute(word_folder.insert().values(word_id=word_id, folder_id=folder_id))
     db.commit()
     return {"status": "ok"}
+
+@router.put("/{word_id}", response_model=WordResponse)
+def update_word(word_id: int, word_data: WordCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
+    if not word:
+        raise HTTPException(status_code=404, detail="Word not found")
+    
+    for key, value in word_data.model_dump(exclude={"translations"}).items():
+        setattr(word, key, value)
+    
+    # Update translations
+    db.query(Translation).filter(Translation.word_id == word_id).delete()
+    for t_str in word_data.translations:
+        db.add(Translation(word_id=word.id, translation=t_str))
+        
+    db.commit()
+    db.refresh(word)
+    return word
+
+@router.delete("/{word_id}")
+def delete_word(word_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
+    if not word:
+        raise HTTPException(status_code=404, detail="Word not found")
+    
+    db.delete(word)
+    db.commit()
+    return {"status": "deleted"}

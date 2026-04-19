@@ -55,63 +55,62 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
   );
 
   return (
-    <div className="min-h-screen flex flex-col items-center p-4 sm:p-8 overflow-hidden bg-slate-950 text-white selection:bg-emerald-500 selection:text-emerald-950">
-      {/* Header */}
-      <div className="w-full max-w-xl flex items-center justify-between mb-12">
-        <Link href={`/folders/${folderId}`} className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all text-slate-400 hover:text-white border border-white/5 backdrop-blur-sm">
-          <ChevronLeft className="w-6 h-6" />
+    <div className="h-screen flex flex-col items-center p-4 sm:p-6 overflow-hidden bg-slate-950 text-white selection:bg-emerald-500 selection:text-emerald-950">
+      {/* Header - Compact */}
+      <div className="w-full max-w-xl flex items-center justify-between mb-6 sm:mb-8">
+        <Link href={`/folders/${folderId}`} className="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-slate-400 hover:text-white border border-white/5 backdrop-blur-sm">
+          <ChevronLeft className="w-5 h-5" />
         </Link>
-        <div className="flex-1 px-8">
+        <div className="flex-1 px-6">
           <ProgressBar 
             value={Math.min(sessionCount * 10, 100)} 
             color="bg-emerald-500" 
             showGlow 
-            className="bg-slate-900" 
+            className="bg-slate-900 h-1.5" 
           />
         </div>
-        <div className="text-xs font-black text-slate-500 uppercase tracking-widest tabular-nums">
-          Word #{sessionCount + 1}
+        <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest tabular-nums">
+          #{sessionCount + 1}
         </div>
       </div>
 
-      {/* Card Container */}
-      <Flashcard 
-        word={word} 
-        isFlipped={isFlipped} 
-        onFlip={() => setIsFlipped(true)} 
-      />
+      {/* Card Container - Flex grow to fill space */}
+      <div className="flex-1 w-full flex items-center justify-center max-h-[500px]">
+        <Flashcard 
+          word={word} 
+          isFlipped={isFlipped} 
+          onFlip={() => setIsFlipped(true)} 
+        />
+      </div>
 
-      {/* Rating Buttons */}
-      <RatingSystem 
-        onRate={handleRate} 
-        isVisible={isFlipped && !isRating} 
-      />
-      
-      {isRating && (
-        <div className="mt-16 flex items-center gap-3 text-emerald-500 font-black uppercase tracking-widest text-xs">
-          <RotateCw className="w-4 h-4 animate-spin" /> Speichern...
-        </div>
-      )}
+      {/* Rating Buttons / Bottom Section */}
+      <div className="w-full flex flex-col items-center justify-center h-[200px]">
+        <RatingSystem 
+          onRate={handleRate} 
+          isVisible={isFlipped && !isRating} 
+        />
+        
+        {isRating && (
+          <div className="flex items-center gap-3 text-emerald-500 font-black uppercase tracking-widest text-[10px]">
+            <RotateCw className="w-3.5 h-3.5 animate-spin" /> Speichern...
+          </div>
+        )}
 
-      {/* Shortcuts Hint */}
-      {!isFlipped && (
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="mt-12 text-slate-600 text-[10px] font-black uppercase tracking-[0.2em]"
-        >
-          Tipp: Leertaste zum Umdrehen
-        </motion.p>
-      )}
-      {isFlipped && (
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="mt-12 text-slate-600 text-[10px] font-black uppercase tracking-[0.2em]"
-        >
-          Tipp: Tasten 1-5 zur Bewertung
-        </motion.p>
-      )}
+        {/* Shortcuts Hint - Smaller & Lower */}
+        <AnimatePresence mode="wait">
+          {!isRating && (
+            <motion.p 
+              key={isFlipped ? 'rate' : 'flip'}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mt-4 text-slate-700 text-[9px] font-black uppercase tracking-[0.2em]"
+            >
+              {isFlipped ? '1-5 zum Bewerten' : 'Leertaste zum Umdrehen'}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
