@@ -21,7 +21,6 @@ export default function LoginPage() {
 
     try {
       if (isLogin) {
-        // OAuth2 expects form data
         const formData = new URLSearchParams();
         formData.append('username', email);
         formData.append('password', password);
@@ -31,7 +30,7 @@ export default function LoginPage() {
         router.push('/dashboard');
       } else {
         await api.post('/auth/register', { email, password });
-        setIsLogin(true); // Switch to login after successful registration
+        setIsLogin(true);
         setError('Registrierung erfolgreich! Bitte logge dich ein.');
       }
     } catch (err: any) {
@@ -41,33 +40,33 @@ export default function LoginPage() {
     }
   };
 
-  const inputClasses = "w-full border-2 border-slate-200 bg-white p-4 pl-12 rounded-2xl text-slate-900 dark:text-white dark:bg-slate-800 dark:border-white/5 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-500/10 transition-all placeholder:text-slate-300 font-bold";
+  const inputClasses = "w-full border-2 border-slate-100 bg-slate-50 p-4 pl-12 rounded-2xl text-slate-900 dark:text-white dark:bg-slate-800/50 dark:border-white/5 outline-none focus:border-masculine focus:ring-4 focus:ring-masculine/10 transition-all placeholder:text-slate-300 font-bold";
   const labelClasses = "block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1";
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#020617] selection:bg-masculine selection:text-white">
       <div className="max-w-md w-full">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-[24px] text-white shadow-xl shadow-indigo-200 mb-6">
-            <Sparkles className="w-8 h-8" />
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-masculine rounded-[32px] text-white shadow-2xl shadow-masculine/20 mb-8">
+            <Sparkles className="w-10 h-10" />
           </div>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">Wortschatz</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Lerne Deutsch mit Stil</p>
+          <h1 className="text-5xl font-black text-slate-900 dark:text-white mb-2 tracking-tighter">Wortschatz</h1>
+          <p className="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px]">Bright Spaced Repetition</p>
         </div>
 
-        <Card className="p-10 border-none shadow-indigo-100/20">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 text-center">
+        <Card className="p-10 border-none shadow-2xl bg-white dark:bg-slate-900 rounded-[48px]">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-10 text-center tracking-tight">
             {isLogin ? 'Willkommen zurück!' : 'Konto erstellen'}
           </h2>
           
           {error && (
             <div className={`p-5 rounded-2xl mb-8 text-sm font-bold border flex items-center gap-3 ${
               error.includes('erfolgreich') 
-                ? 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' 
-                : 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
+                ? 'bg-neuter/10 text-neuter border-neuter/20' 
+                : 'bg-feminine/10 text-feminine border-feminine/20'
             }`}>
               <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${
-                error.includes('erfolgreich') ? 'bg-emerald-600' : 'bg-rose-600'
+                error.includes('erfolgreich') ? 'bg-neuter' : 'bg-feminine'
               }`} />
               {error}
             </div>
@@ -107,9 +106,10 @@ export default function LoginPage() {
               type="submit"
               isLoading={isLoading}
               size="xl"
-              className="w-full shadow-indigo-200"
+              className="w-full shadow-2xl shadow-masculine/20 bg-masculine hover:bg-masculine/90 py-6 rounded-[24px]"
             >
-              {isLogin ? 'Einloggen' : 'Registrieren'} <ArrowRight className="w-5 h-5" />
+              <span className="text-lg">{isLogin ? 'Einloggen' : 'Registrieren'}</span> 
+              <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </form>
 
@@ -118,7 +118,7 @@ export default function LoginPage() {
               {isLogin ? "Noch kein Konto? " : "Bereits registriert? "}
               <button 
                 onClick={() => { setIsLogin(!isLogin); setError(''); }}
-                className="text-indigo-600 font-black hover:underline underline-offset-4 ml-1"
+                className="text-masculine font-black hover:underline underline-offset-4 ml-1"
               >
                 {isLogin ? 'Hier registrieren' : 'Hier einloggen'}
               </button>

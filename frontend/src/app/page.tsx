@@ -1,70 +1,60 @@
 'use client';
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { BookOpen, ArrowRight, Zap, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 overflow-hidden">
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 overflow-hidden bg-[#020617]">
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-masculine/10 rounded-full blur-[120px] -z-10" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-feminine/5 rounded-full blur-[120px] -z-10" />
       
-      <main className="mx-auto max-w-4xl text-center">
+      <main className="mx-auto max-w-5xl text-center">
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
           className="mb-12 flex justify-center"
         >
-          <div className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-emerald-400 backdrop-blur-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            Spaced Repetition inside
+          <div className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-6 py-2 text-xs font-black uppercase tracking-[0.1em] text-accent backdrop-blur-md shadow-xl">
+            <Sparkles className="w-4 h-4 fill-current" />
+            Spaced Repetition Redefined
           </div>
         </motion.div>
         
         <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-6xl font-black tracking-tight text-white sm:text-8xl lg:text-9xl leading-[0.85]"
+          className="text-6xl font-black tracking-tight text-white sm:text-8xl lg:text-[10rem] leading-[1.1] mb-8"
         >
-          Lerne <span className="text-emerald-500 italic font-normal">Wörter</span>,<br />
-          keine Listen.
+          Lerne <span className="text-masculine">Wörter</span>,<br />
+          keine <span className="text-feminine italic font-serif font-normal">Listen</span>.
         </motion.h1>
         
         <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="mt-12 mx-auto max-w-lg text-lg leading-relaxed text-slate-400 font-medium"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mt-12 mx-auto max-w-2xl text-xl leading-relaxed text-slate-400 font-medium"
         >
-          Organisiere deinen deutschen Wortschatz mit Stil. Meistere Artikel (der/die/das) und Verben mit einem System, das mit dir mitwächst.
+          Organisiere deinen deutschen Wortschatz mit Stil. Meistere <span className="text-masculine font-black">der</span>, <span className="text-feminine font-black">die</span>, <span className="text-neuter font-black">das</span> und komplexe Verben.
         </motion.p>
         
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-6"
+          className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-8"
         >
           <Link
             href="/login"
-            className="group relative flex items-center gap-2 rounded-[24px] bg-emerald-500 px-10 py-5 text-lg font-black text-[#020617] transition-all hover:bg-emerald-400 hover:scale-105 active:scale-95 shadow-[0_0_40px_-10px_rgba(16,185,129,0.4)]"
+            className="group relative flex items-center gap-3 rounded-[24px] bg-masculine px-12 py-5 text-xl font-black text-white transition-all hover:bg-masculine/90 hover:scale-105 active:scale-95 shadow-2xl shadow-masculine/20"
           >
             Jetzt starten
-            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="w-6 h-6 transition-transform group-hover:translate-x-2" />
           </Link>
-          <Link 
-            href="/login" 
-            className="text-sm font-black uppercase tracking-widest text-slate-400 hover:text-white transition-colors"
-          >
-            Anmelden
+          <Link href="/login" className="text-sm font-black uppercase tracking-widest text-slate-500 hover:text-white transition-colors">
+            Einloggen
           </Link>
         </motion.div>
       </main>
-
-      {/* Decorative side text */}
-      <div className="fixed bottom-12 left-12 hidden lg:block rotate-180 [writing-mode:vertical-lr] text-emerald-500/10 text-9xl font-black uppercase tracking-tighter select-none pointer-events-none">
-        Wortschatz
-      </div>
     </div>
   );
 }

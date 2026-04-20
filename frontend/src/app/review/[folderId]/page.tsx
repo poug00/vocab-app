@@ -31,22 +31,22 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
   useKeyPress('5', () => isFlipped && handleRate(5));
 
   if (isLoading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-slate-950">
-      <RotateCw className="w-12 h-12 text-emerald-500 animate-spin" />
-      <p className="text-emerald-500/50 font-black tracking-widest uppercase text-xs animate-pulse">Session vorbereiten...</p>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-slate-950 text-masculine">
+      <RotateCw className="w-12 h-12 animate-spin" />
+      <p className="font-black tracking-widest uppercase text-[10px] animate-pulse">Session vorbereiten...</p>
     </div>
   );
 
   if (!word) return (
     <div className="min-h-screen flex items-center justify-center p-4 text-center bg-slate-950">
-      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-900 border border-emerald-500/20 p-12 rounded-[64px] shadow-2xl max-w-md w-full">
-        <div className="w-24 h-24 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-8 text-emerald-500">
+      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-900 border border-neuter/20 p-12 rounded-[64px] shadow-2xl max-w-md w-full">
+        <div className="w-24 h-24 bg-neuter/10 border border-neuter/20 rounded-full flex items-center justify-center mx-auto mb-8 text-neuter">
            <Check className="w-12 h-12" />
         </div>
         <h2 className="text-3xl font-black mb-4 text-white">Gut gemacht!</h2>
-        <p className="text-slate-400 mb-10 leading-relaxed font-medium">Dieser Ordner ist für heute leer. Komm morgen wieder für deine nächste Wiederholung!</p>
+        <p className="text-slate-400 mb-10 leading-relaxed font-medium">Dieser Ordner ist für heute leer. Komm morgen wieder!</p>
         <Link href="/dashboard" className="block">
-          <Button variant="success" size="xl" className="w-full">
+          <Button variant="primary" size="xl" className="w-full bg-masculine">
             Dashboard
           </Button>
         </Link>
@@ -55,16 +55,16 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
   );
 
   return (
-    <div className="h-screen flex flex-col items-center p-4 sm:p-6 overflow-hidden bg-slate-950 text-white selection:bg-emerald-500 selection:text-emerald-950">
+    <div className="h-screen flex flex-col items-center p-4 sm:p-6 overflow-hidden bg-slate-950 text-white selection:bg-masculine selection:text-white">
       {/* Header - Compact */}
-      <div className="w-full max-w-xl flex items-center justify-between mb-6 sm:mb-8">
+      <div className="w-full max-w-xl flex items-center justify-between mb-4 sm:mb-6">
         <Link href={`/folders/${folderId}`} className="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-slate-400 hover:text-white border border-white/5 backdrop-blur-sm">
           <ChevronLeft className="w-5 h-5" />
         </Link>
         <div className="flex-1 px-6">
           <ProgressBar 
             value={Math.min(sessionCount * 10, 100)} 
-            color="bg-emerald-500" 
+            color="bg-masculine" 
             showGlow 
             className="bg-slate-900 h-1.5" 
           />
@@ -74,8 +74,8 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
         </div>
       </div>
 
-      {/* Card Container - Flex grow to fill space */}
-      <div className="flex-1 w-full flex items-center justify-center max-h-[500px]">
+      {/* Card Container - Flex grow to fill space, but capped */}
+      <div className="flex-1 w-full flex items-center justify-center max-h-[460px] mb-4">
         <Flashcard 
           word={word} 
           isFlipped={isFlipped} 
@@ -83,20 +83,19 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
         />
       </div>
 
-      {/* Rating Buttons / Bottom Section */}
-      <div className="w-full flex flex-col items-center justify-center h-[200px]">
+      {/* Rating Buttons / Bottom Section - Lower height */}
+      <div className="w-full flex flex-col items-center justify-center h-[160px]">
         <RatingSystem 
           onRate={handleRate} 
           isVisible={isFlipped && !isRating} 
         />
         
         {isRating && (
-          <div className="flex items-center gap-3 text-emerald-500 font-black uppercase tracking-widest text-[10px]">
+          <div className="flex items-center gap-3 text-masculine font-black uppercase tracking-widest text-[10px]">
             <RotateCw className="w-3.5 h-3.5 animate-spin" /> Speichern...
           </div>
         )}
 
-        {/* Shortcuts Hint - Smaller & Lower */}
         <AnimatePresence mode="wait">
           {!isRating && (
             <motion.p 
@@ -104,7 +103,7 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="mt-4 text-slate-700 text-[9px] font-black uppercase tracking-[0.2em]"
+              className="mt-2 text-slate-700 text-[9px] font-black uppercase tracking-[0.2em]"
             >
               {isFlipped ? '1-5 zum Bewerten' : 'Leertaste zum Umdrehen'}
             </motion.p>

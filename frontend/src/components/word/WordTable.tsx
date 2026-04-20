@@ -115,7 +115,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                           word.article === 'die' ? 'rose' : 
                           word.article === 'das' ? 'emerald' : 'slate'
                         }
-                        className="px-3 py-1 rounded-lg text-[10px] bg-opacity-10 dark:bg-opacity-20"
+                        className="px-3 py-1 rounded-lg text-[10px]"
                       >
                         {word.article || 'Wort'}
                       </Badge>

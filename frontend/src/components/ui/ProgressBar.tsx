@@ -9,7 +9,7 @@ interface ProgressBarProps {
   showGlow?: boolean;
 }
 
-export const ProgressBar = ({ value, className, color = 'bg-indigo-600', showGlow = false }: ProgressBarProps) => {
+export const ProgressBar = ({ value, className, color = 'bg-masculine', showGlow = false }: ProgressBarProps) => {
   return (
     <div className={cn('h-1.5 w-full bg-slate-100 rounded-full overflow-hidden dark:bg-slate-800', className)}>
       <motion.div
@@ -19,7 +19,7 @@ export const ProgressBar = ({ value, className, color = 'bg-indigo-600', showGlo
         className={cn(
           'h-full transition-all duration-500',
           color,
-          showGlow && `shadow-[0_0_15px_rgba(16,185,129,0.5)]` // Default glow for emerald, adjust if needed
+          showGlow && `shadow-[0_0_15px_rgba(20,196,116,0.4)]`
         )}
       />
     </div>

@@ -12,10 +12,10 @@ interface FlashcardProps {
 export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
   const getArticleStyles = (article: string) => {
     switch (article?.toLowerCase()) {
-      case 'der': return 'bg-blue-600/90 border-blue-400/50 shadow-blue-500/20';
-      case 'die': return 'bg-rose-600/90 border-rose-400/50 shadow-rose-500/20';
-      case 'das': return 'bg-emerald-600/90 border-emerald-400/50 shadow-emerald-500/20';
-      default: return 'bg-slate-800/90 border-slate-600/50 shadow-slate-950/20';
+      case 'der': return 'bg-masculine border-white/30 shadow-2xl';
+      case 'die': return 'bg-feminine border-white/30 shadow-2xl';
+      case 'das': return 'bg-neuter border-white/30 shadow-2xl';
+      default: return 'bg-surface border-white/30 shadow-2xl';
     }
   };
 
@@ -36,101 +36,93 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
   };
 
   return (
-    <div className="w-full max-w-xl relative perspective-1000 aspect-[4/4.5] sm:aspect-square max-h-[500px]">
+    <div className="w-full max-w-xl relative perspective-1000 aspect-square max-h-[450px]">
       <motion.div 
         className={cn(
           "relative w-full h-full cursor-pointer preserve-3d transition-all duration-700 ease-in-out",
-          isFlipped ? "rotate-y-180" : "hover:scale-105 hover:-rotate-1"
+          isFlipped ? "rotate-y-180" : "hover:scale-[1.01]"
         )}
         onClick={() => !isFlipped && onFlip()}
       >
         {/* Front of Card - English */}
-        <div className="absolute inset-0 backface-hidden bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-[64px] shadow-2xl flex flex-col items-center justify-center p-8 sm:p-12 overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full -mr-32 -mt-32 blur-3xl" />
-          
+        <div className="absolute inset-0 backface-hidden bg-slate-900 border border-white/10 rounded-[48px] flex flex-col items-center justify-center p-8 overflow-hidden shadow-2xl">
           <div className="flex flex-col items-center gap-6 relative z-10 w-full text-center">
-            <p className="text-slate-500 font-black uppercase tracking-[0.4em] text-[10px] opacity-50">Englisch</p>
+            <p className="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px] opacity-50">Translation</p>
             <h1 className={cn(
-              "font-black text-white leading-tight tracking-tighter drop-shadow-2xl px-4",
+              "font-black text-white leading-tight px-4",
               getFontSize(word?.translations?.map((t: any) => t.translation).join(', '))
             )}>
               {word?.translations.map((t: any) => t.translation).join(', ')}
             </h1>
             <div className="mt-8 flex flex-col items-center gap-4">
-               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center bg-white/5 backdrop-blur-md shadow-xl animate-bounce">
+               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center bg-white/5 backdrop-blur-md">
                   <RotateCw className="w-5 h-5 text-slate-400" />
                </div>
-               <p className="text-slate-500 text-[10px] font-black uppercase tracking-[0.3em]">Tap to reveal</p>
+               <p className="text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">Reveal German</p>
             </div>
           </div>
         </div>
 
         {/* Back of Card - German */}
         <div className={cn(
-          "absolute inset-0 backface-hidden rotate-y-180 rounded-[64px] shadow-2xl flex flex-col p-8 sm:p-10 border-2 backdrop-blur-xl transition-all duration-500 overflow-hidden",
+          "absolute inset-0 backface-hidden rotate-y-180 rounded-[48px] flex flex-col p-6 sm:p-8 border-2 transition-all duration-500 overflow-hidden",
           word ? getArticleStyles(word.article) : "bg-slate-900 border-white/10"
         )}>
           {word && (
             <div className="flex-1 flex flex-col items-center justify-between text-center relative z-10 w-full py-2">
-              {/* Soft Inner Glow */}
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none rounded-[60px]" />
-              
-              {/* Top Section */}
-              <div className="space-y-3 w-full">
+              <div className="space-y-4 w-full pt-2">
                 <div className="flex justify-center gap-3">
-                  <Badge variant={getArticleBadgeVariant(word.article)} className="px-4 py-1 rounded-full bg-black/20 border-white/10 text-white font-black text-[9px] backdrop-blur-md">
-                    {word.article || 'Vokabel'}
+                  <Badge variant={getArticleBadgeVariant(word.article)} className="px-4 py-1 rounded-full bg-black/20 border-white/20 text-white font-black text-[10px]">
+                    {word.article || 'Wort'}
                   </Badge>
-                  <Badge variant="slate" className="px-4 py-1 rounded-full bg-black/40 border-transparent text-white/70 uppercase text-[8px] font-black tracking-widest backdrop-blur-md">
+                  <Badge variant="slate" className="px-4 py-1 rounded-full bg-black/20 border-transparent text-white font-black uppercase text-[9px] tracking-widest">
                     {word.part_of_speech}
                   </Badge>
                 </div>
                 <h2 className={cn(
-                  "font-black text-white tracking-tighter leading-none drop-shadow-xl px-2",
+                  "font-black text-slate-950 leading-tight px-2 drop-shadow-sm",
                   getFontSize(word.german)
                 )}>
                   {word.german}
                 </h2>
                 {word.plural && (
-                  <div className="inline-block px-4 py-1 rounded-xl bg-black/20 text-white/90 font-bold text-sm border border-white/5 backdrop-blur-sm">
+                  <div className="inline-block px-4 py-1 rounded-xl bg-black/10 text-slate-900 font-bold text-lg border border-black/5">
                     pl: {word.plural}
                   </div>
                 )}
               </div>
 
-              {/* Middle Section: Stats/Forms */}
               {(word.perfekt || word.praeteritum) && (
                 <div className="grid grid-cols-2 gap-3 w-full px-2">
                   {word.praeteritum && (
-                    <div className="p-3 bg-black/20 rounded-[20px] border border-white/10 backdrop-blur-md">
-                      <p className="text-[8px] font-black text-white/40 uppercase mb-1 tracking-[0.2em]">Präteritum</p>
-                      <p className="font-bold text-white text-xs sm:text-sm tracking-tight">{word.praeteritum}</p>
+                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30 backdrop-blur-sm">
+                      <p className="text-[9px] font-black text-slate-900/50 uppercase mb-1 tracking-widest">Präteritum</p>
+                      <p className="font-black text-slate-950 text-sm tracking-tight">{word.praeteritum}</p>
                     </div>
                   )}
                   {word.perfekt && (
-                    <div className="p-3 bg-black/20 rounded-[20px] border border-white/10 backdrop-blur-md">
-                      <p className="text-[8px] font-black text-white/40 uppercase mb-1 tracking-[0.2em]">Perfekt</p>
-                      <p className="font-bold text-white text-xs sm:text-sm tracking-tight">{word.perfekt}</p>
+                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30 backdrop-blur-sm">
+                      <p className="text-[9px] font-black text-slate-900/50 uppercase mb-1 tracking-widest">Perfekt</p>
+                      <p className="font-black text-slate-950 text-sm tracking-tight">{word.perfekt}</p>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Bottom Section: Example */}
               {word.example && (
-                <div className="bg-black/20 p-4 sm:p-5 rounded-[32px] w-full border border-white/10 relative overflow-hidden backdrop-blur-md">
-                  <p className="text-white/40 font-black uppercase tracking-[0.3em] text-[8px] mb-2 flex items-center gap-2 justify-center">
-                    <BookOpen className="w-3 h-3" /> Beispiel
+                <div className="bg-white/20 p-5 rounded-[32px] w-full border border-white/30 backdrop-blur-sm">
+                  <p className="text-slate-900/40 font-black uppercase tracking-[0.2em] text-[8px] mb-2 flex items-center gap-2 justify-center">
+                    <BookOpen className="w-3 h-3" /> Context
                   </p>
-                  <p className="text-white font-medium italic leading-snug text-sm sm:text-base tracking-tight line-clamp-2">
+                  <p className="text-slate-950 font-bold italic leading-tight text-base">
                     "{word.example}"
                   </p>
                 </div>
               )}
               
               {word.note && (
-                <p className="text-white/60 text-[10px] font-medium italic">
-                  {word.note}
+                <p className="text-slate-900/60 text-[10px] font-bold italic">
+                  Note: {word.note}
                 </p>
               )}
             </div>

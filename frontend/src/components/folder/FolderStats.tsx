@@ -32,27 +32,27 @@ export const FolderStats = ({ wordCount, learnedCount, dueCount }: FolderStatsPr
       value: wordCount,
       suffix: 'Wörter',
       icon: GraduationCap, 
-      bgColor: 'bg-indigo-50 dark:bg-indigo-500/10', 
-      textColor: 'text-indigo-600 dark:text-indigo-400',
-      gradient: 'from-indigo-500/5 to-transparent'
+      bgColor: 'bg-masculine/10', 
+      textColor: 'text-masculine',
+      gradient: 'from-masculine/5 to-transparent'
     },
     { 
       label: 'Gelernt', 
       value: learnedPercentage,
       suffix: '%',
       icon: BarChart3, 
-      bgColor: 'bg-emerald-50 dark:bg-emerald-500/10', 
-      textColor: 'text-emerald-600 dark:text-emerald-400',
-      gradient: 'from-emerald-500/5 to-transparent'
+      bgColor: 'bg-neuter/10', 
+      textColor: 'text-neuter',
+      gradient: 'from-neuter/5 to-transparent'
     },
     { 
       label: 'Fällig', 
       value: dueCount,
       suffix: 'Heute',
       icon: Clock, 
-      bgColor: dueCount > 0 ? 'bg-amber-50 dark:bg-amber-500/10' : 'bg-slate-50 dark:bg-slate-500/10', 
-      textColor: dueCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 dark:text-slate-400',
-      gradient: dueCount > 0 ? 'from-amber-500/5 to-transparent' : 'from-slate-500/5 to-transparent'
+      bgColor: dueCount > 0 ? 'bg-accent/10' : 'bg-surface/10', 
+      textColor: dueCount > 0 ? 'text-accent' : 'text-slate-400',
+      gradient: dueCount > 0 ? 'from-accent/5 to-transparent' : 'from-slate-500/5 to-transparent'
     },
   ];
 
@@ -65,7 +65,7 @@ export const FolderStats = ({ wordCount, learnedCount, dueCount }: FolderStatsPr
     >
       {stats.map((stat, i) => (
         <motion.div key={i} variants={itemVariants}>
-          <Card className={`relative overflow-hidden flex items-center gap-6 p-6 border-2 border-slate-100/50 dark:border-white/5 shadow-xl shadow-slate-200/20 dark:shadow-none bg-gradient-to-br ${stat.gradient}`}>
+          <Card className={`relative overflow-hidden flex items-center gap-6 p-6 border-2 border-slate-100 dark:border-white/5 shadow-xl shadow-slate-200/20 dark:shadow-none bg-gradient-to-br ${stat.gradient}`}>
             <div className={`${stat.bgColor} ${stat.textColor} p-4 rounded-2xl shadow-inner relative z-10`}>
               <stat.icon className="w-6 h-6" />
             </div>

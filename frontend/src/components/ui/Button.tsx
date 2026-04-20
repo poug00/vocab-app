@@ -11,19 +11,19 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, children, disabled, ...props }, ref) => {
     const variants = {
-      primary: 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-100/20 active:scale-95 transition-all',
-      secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200 active:scale-95 transition-all',
-      outline: 'bg-transparent border-2 border-slate-200 text-slate-900 hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all',
-      ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 transition-all',
-      danger: 'bg-rose-500 text-white hover:bg-rose-600 shadow-md shadow-rose-100/20 active:scale-95 transition-all',
-      success: 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-md shadow-emerald-100/20 active:scale-95 transition-all',
+      primary: 'bg-masculine text-white hover:bg-masculine/90 shadow-lg shadow-masculine/20 active:scale-[0.98] transition-all',
+      secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200 active:scale-[0.98] transition-all',
+      outline: 'bg-transparent border-2 border-slate-200 text-slate-900 dark:text-white hover:border-masculine hover:bg-masculine/5 active:scale-[0.98] transition-all',
+      ghost: 'bg-transparent text-slate-500 hover:text-masculine hover:bg-masculine/10 transition-all active:scale-[0.98]',
+      danger: 'bg-feminine text-white hover:bg-feminine/90 shadow-lg shadow-feminine/20 active:scale-[0.98] transition-all',
+      success: 'bg-neuter text-white hover:bg-neuter/90 shadow-lg shadow-neuter/20 active:scale-[0.98] transition-all',
     };
 
     const sizes = {
-      sm: 'px-3 py-1.5 text-xs rounded-lg',
-      md: 'px-4 py-2 text-sm rounded-xl',
-      lg: 'px-6 py-3 text-base rounded-2xl',
-      xl: 'px-8 py-4 text-lg rounded-[24px]',
+      sm: 'px-4 py-2 text-xs rounded-xl',
+      md: 'px-6 py-3 text-sm rounded-2xl',
+      lg: 'px-8 py-4 text-base rounded-[20px]',
+      xl: 'px-10 py-5 text-lg rounded-[28px]',
     };
 
     return (
@@ -31,14 +31,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={cn(
-          'inline-flex items-center justify-center gap-2 font-black disabled:opacity-50 disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center gap-3 font-black uppercase tracking-widest leading-none disabled:opacity-30 disabled:cursor-not-allowed',
           variants[variant],
           sizes[size],
           className
         )}
         {...props}
       >
-        {isLoading && <RotateCw className="w-4 h-4 animate-spin" />}
+        {isLoading && <RotateCw className="w-5 h-5 animate-spin" />}
         {!isLoading && children}
       </button>
     );

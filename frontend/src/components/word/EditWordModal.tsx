@@ -86,15 +86,15 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
     }
   };
 
-  const inputClasses = "w-full border-2 border-slate-100 bg-slate-50 p-4 rounded-2xl text-slate-900 dark:text-white dark:bg-slate-800 dark:border-white/5 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-500/10 transition-all placeholder:text-slate-300 font-bold";
+  const inputClasses = "w-full border-2 border-slate-100 bg-slate-50 p-4 rounded-2xl text-slate-900 dark:text-white dark:bg-slate-800 dark:border-white/5 outline-none focus:border-masculine focus:ring-4 focus:ring-masculine/10 transition-all placeholder:text-slate-300 font-bold";
   const labelClasses = "block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1";
 
   const types = [
-    { id: 'noun', label: 'Nomen', icon: BookOpen, color: 'text-blue-500' },
-    { id: 'verb', label: 'Verb', icon: Layers, color: 'text-rose-500' },
-    { id: 'adjective', label: 'Adjektiv', icon: Quote, color: 'text-emerald-500' },
-    { id: 'adverb', label: 'Adverb', icon: Quote, color: 'text-amber-500' },
-    { id: 'phrase', label: 'Phrase', icon: Languages, color: 'text-indigo-500' },
+    { id: 'noun', label: 'Nomen', icon: BookOpen, color: 'text-masculine' },
+    { id: 'verb', label: 'Verb', icon: Layers, color: 'text-feminine' },
+    { id: 'adjective', label: 'Adjektiv', icon: Quote, color: 'text-neuter' },
+    { id: 'adverb', label: 'Adverb', icon: Quote, color: 'text-accent' },
+    { id: 'phrase', label: 'Phrase', icon: Languages, color: 'text-surface' },
   ];
 
   return (
@@ -110,7 +110,6 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-10">
-                {/* Step 1: Type Selection */}
                 <div className="space-y-4">
                   <label className={labelClasses}>Wortart</label>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -122,7 +121,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                         className={cn(
                           "flex flex-col items-center gap-2 p-4 rounded-2xl transition-all border-2",
                           partOfSpeech === type.id 
-                            ? "bg-indigo-600 border-indigo-600 text-white shadow-lg scale-105" 
+                            ? "bg-masculine border-masculine text-white shadow-lg scale-105" 
                             : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-500 hover:bg-white dark:hover:bg-white/10"
                         )}
                       >
@@ -175,16 +174,6 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-white/5 p-6 rounded-3xl border border-slate-100 dark:border-white/5">
                       <div><label className={labelClasses}>Präteritum</label><input type="text" value={praeteritum} onChange={(e) => setPraeteritum(e.target.value)} className={inputClasses} /></div>
                       <div><label className={labelClasses}>Perfekt</label><input type="text" value={perfekt} onChange={(e) => setPerfekt(e.target.value)} className={inputClasses} /></div>
-                      <div className="sm:col-span-2 flex gap-8 px-2 pt-2">
-                        <label className="flex items-center gap-3 cursor-pointer group">
-                          <input type="checkbox" checked={isSeparable} onChange={(e) => setIsSeparable(e.target.checked)} className="w-5 h-5 rounded-lg border-2 border-slate-200 text-indigo-600 focus:ring-indigo-600" />
-                          <span className="text-xs font-bold text-slate-500 group-hover:text-indigo-400">Trennbar</span>
-                        </label>
-                        <label className="flex items-center gap-3 cursor-pointer group">
-                          <input type="checkbox" checked={isReflexive} onChange={(e) => setIsReflexive(e.target.checked)} className="w-5 h-5 rounded-lg border-2 border-slate-200 text-indigo-600 focus:ring-indigo-600" />
-                          <span className="text-xs font-bold text-slate-500 group-hover:text-indigo-400">Reflexiv</span>
-                        </label>
-                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -192,7 +181,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                 <div>
                   <label className={labelClasses}>Übersetzungen (Kommata-getrennt)</label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-4 flex items-center text-slate-300 group-focus-within:text-indigo-500 transition-colors">
+                    <div className="absolute inset-y-0 left-4 flex items-center text-slate-300 group-focus-within:text-masculine transition-colors">
                        <Languages className="w-4 h-4" />
                     </div>
                     <input type="text" value={translations.join(', ')} onChange={(e) => setTranslations(e.target.value.split(',').map(s => s.trim()))} className={cn(inputClasses, "pl-12")} />
@@ -200,8 +189,8 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                 </div>
 
                 <div className="flex gap-4 pt-6">
-                  <Button type="button" variant="ghost" onClick={handleDelete} isLoading={deleting} className="flex-1 py-4 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-2xl font-black uppercase text-xs tracking-widest transition-all"><Trash2 className="w-5 h-5 mr-2" /> Löschen</Button>
-                  <Button type="submit" variant="primary" isLoading={loading} className="flex-[2] py-4 rounded-2xl shadow-xl shadow-indigo-100 dark:shadow-none"><Save className="w-5 h-5 mr-2" /> Änderungen speichern</Button>
+                  <Button type="button" variant="ghost" onClick={handleDelete} isLoading={deleting} className="flex-1 py-4 text-feminine hover:bg-feminine/5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all"><Trash2 className="w-5 h-5 mr-2" /> Löschen</Button>
+                  <Button type="submit" variant="primary" isLoading={loading} className="flex-[2] py-4 rounded-2xl shadow-xl shadow-masculine/20 bg-masculine"><Save className="w-5 h-5 mr-2" /> Änderungen speichern</Button>
                 </div>
               </form>
             </div>
