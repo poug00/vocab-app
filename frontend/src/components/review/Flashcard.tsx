@@ -20,9 +20,9 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
   };
 
   const getFontSize = (text: string = '') => {
-    if (text.length > 25) return 'text-2xl sm:text-3xl';
-    if (text.length > 18) return 'text-3xl sm:text-4xl';
-    if (text.length > 12) return 'text-4xl sm:text-5xl';
+    if (text.length > 25) return 'text-xl sm:text-2xl';
+    if (text.length > 18) return 'text-2xl sm:text-3xl';
+    if (text.length > 12) return 'text-3xl sm:text-4xl';
     return 'text-5xl sm:text-6xl';
   };
 

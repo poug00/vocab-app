@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart3, TrendingUp, Calendar, Zap, Target } from 'lucide-react';
 import { useMemo } from 'react';
+import { cn } from '@/lib/utils';
 
 export const StatsTab = () => {
   const { data: statsRaw, isLoading } = useQuery({

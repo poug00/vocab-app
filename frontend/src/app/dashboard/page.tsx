@@ -76,11 +76,11 @@ export default function DashboardPage() {
             <LayoutGrid className="w-7 h-7" />
           </motion.div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+            <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
               Dashboard
               <Sparkles className="w-5 h-5 text-accent animate-pulse" />
             </h1>
-            <p className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-1">
+            <p className="text-slate-500 font-bold text-[10px] uppercase tracking-widest mt-1">
               {activeTab === 'folders' ? 'Deine Sammlungen' : 'Deine Statistiken'}
             </p>
           </div>

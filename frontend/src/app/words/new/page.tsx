@@ -93,8 +93,8 @@ function NewWordForm() {
                 <Plus className="w-8 h-8" />
              </div>
              <div>
-                <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">Neues Wort</h1>
-                <p className="text-slate-500 font-bold text-xs uppercase tracking-widest mt-1 opacity-60">Vokabular hinzufügen</p>
+                <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Neues Wort</h1>
+                <p className="text-slate-500 font-black uppercase text-[10px] tracking-widest mt-1 opacity-60">Vokabular hinzufügen</p>
              </div>
           </header>
           

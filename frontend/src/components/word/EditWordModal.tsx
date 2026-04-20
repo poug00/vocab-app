@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
-import { X, Save, Trash2, Info, BookOpen, Layers, Languages, Quote } from 'lucide-react';
+import { X, Save, Trash2, Info, BookOpen, Layers, Languages, Quote, Edit3 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -104,8 +104,14 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
           <motion.div initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 40 }} className="relative bg-white dark:bg-slate-900 rounded-[48px] overflow-hidden w-full max-w-2xl shadow-2xl border border-slate-100 dark:border-white/5 max-h-[90vh] overflow-y-auto">
             <div className="p-8 sm:p-12">
-              <div className="flex justify-between items-center mb-10">
-                <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Vokabel bearbeiten</h3>
+              <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 rounded-2xl bg-masculine text-white shadow-xl shadow-masculine/20">
+                   <Edit3 className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                   <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Bearbeiten</h3>
+                   <p className="text-slate-500 font-black uppercase text-[9px] tracking-widest mt-0.5 opacity-60">Vokabel anpassen</p>
+                </div>
                 <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400"><X className="w-6 h-6" /></button>
               </div>
 
