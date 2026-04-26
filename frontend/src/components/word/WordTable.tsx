@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, Plus, BookOpen, Search, X } from 'lucide-react';
+import { Settings, Plus, BookOpen, Search, X, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { EditWordModal } from './EditWordModal';
+import { ViewWordModal } from './ViewWordModal';
 
 interface Word {
   id: string;
@@ -31,6 +32,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   const filteredWords = useMemo(() => {
     return words.filter(word => 
@@ -42,6 +44,11 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   const handleEditClick = (word: Word) => {
     setSelectedWord(word);
     setIsEditModalOpen(true);
+  };
+
+  const handleViewClick = (word: Word) => {
+    setSelectedWord(word);
+    setIsViewModalOpen(true);
   };
 
   return (
@@ -57,7 +64,6 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Insgesamt {words.length} Einträge</p>
             </div>
           </div>
-          {/* Always show Add button if folderId is present */}
           {folderId && (
             <Button 
               variant="primary" 
@@ -70,7 +76,6 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
           )}
         </div>
 
-        {/* Search Bar */}
         <div className="relative group max-w-xl">
           <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
             <Search className="w-5 h-5 text-slate-400 group-focus-within:text-masculine transition-colors" />
@@ -140,12 +145,22 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                     </div>
                   </td>
                   <td className="px-10 py-8 text-right">
-                    <button 
-                      onClick={() => handleEditClick(word)}
-                      className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10 hover:rotate-90"
-                    >
-                      <Settings className="w-5 h-5" />
-                    </button>
+                    <div className="flex justify-end gap-2">
+                      <button 
+                        onClick={() => handleViewClick(word)}
+                        className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10"
+                        title="Details ansehen"
+                      >
+                        <Eye className="w-5 h-5" />
+                      </button>
+                      <button 
+                        onClick={() => handleEditClick(word)}
+                        className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10 hover:rotate-90"
+                        title="Bearbeiten"
+                      >
+                        <Settings className="w-5 h-5" />
+                      </button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -185,6 +200,12 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         onSuccess={() => onSuccess?.()}
+      />
+
+      <ViewWordModal
+        word={selectedWord}
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
       />
     </Card>
   );

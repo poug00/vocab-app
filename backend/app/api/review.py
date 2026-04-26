@@ -34,17 +34,38 @@ def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user:
     ).first()
     
     now = datetime.utcnow()
+    
+    # 🧠 Simple Spaced Repetition Logic:
+    # 1 (Again): 1 minute (retry almost immediately)
+    # 2 (Hard): 1 day
+    # 3 (Good): 3 days
+    # 4 (Easy): 7 days
+    # 5 (Perfect): 14 days
+    intervals = {
+        1: timedelta(minutes=1),
+        2: timedelta(days=1),
+        3: timedelta(days=3),
+        4: timedelta(days=7),
+        5: timedelta(days=14)
+    }
+    
+    # default to 1 day if something is weird
+    wait_time = intervals.get(rating.score, timedelta(days=1))
+    next_review = now + wait_time
+
     if state:
         state.score = rating.score
         state.review_count += 1
         state.last_reviewed = now
+        state.next_review = next_review
     else:
         new_state = ReviewState(
             word_id=rating.word_id,
             folder_id=rating.folder_id,
             score=rating.score,
             review_count=1,
-            last_reviewed=now
+            last_reviewed=now,
+            next_review=next_review
         )
         db.add(new_state)
 
@@ -56,7 +77,7 @@ def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user:
     )
     db.add(new_log)
     db.commit()
-    return {"status": "ok"}
+    return {"status": "ok", "next_review": next_review}
 
 @router.get("/stats")
 def get_review_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

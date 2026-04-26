@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload, selectinload
-from sqlalchemy import func, case
+from sqlalchemy import func, case, or_
+from datetime import datetime
 from typing import List
 from app.db.database import get_db
 from app.models.domain import Folder, User, word_folder, Word, ReviewState, Translation
@@ -11,6 +12,8 @@ router = APIRouter(prefix="/folders", tags=["Folders"])
 
 @router.get("", response_model=List[FolderResponse])
 def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    now = datetime.utcnow()
+
     # Subquery to calculate word_count per folder
     word_count_sub = db.query(
         word_folder.c.folder_id,
@@ -23,17 +26,36 @@ def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_
         func.count(ReviewState.word_id).label("learned_count")
     ).filter(ReviewState.score >= 4).group_by(ReviewState.folder_id).subquery()
 
+    # Subquery to calculate due_count (unreviewed OR next_review <= now)
+    # We need to consider both words with a ReviewState and those without (unreviewed)
+    due_count_sub = db.query(
+        word_folder.c.folder_id,
+        func.count(word_folder.c.word_id).label("due_count")
+    ).outerjoin(
+        ReviewState, 
+        (ReviewState.word_id == word_folder.c.word_id) & (ReviewState.folder_id == word_folder.c.folder_id)
+    ).filter(
+        or_(
+            ReviewState.score == 0,
+            ReviewState.score == None,
+            ReviewState.next_review <= now
+        )
+    ).group_by(word_folder.c.folder_id).subquery()
+
     folders = db.query(
         Folder.id,
         Folder.name,
         Folder.user_id,
         Folder.created_at,
         func.coalesce(word_count_sub.c.word_count, 0).label("word_count"),
-        func.coalesce(learned_count_sub.c.learned_count, 0).label("learned_count")
+        func.coalesce(learned_count_sub.c.learned_count, 0).label("learned_count"),
+        func.coalesce(due_count_sub.c.due_count, 0).label("due_count")
     ).outerjoin(
         word_count_sub, Folder.id == word_count_sub.c.folder_id
     ).outerjoin(
         learned_count_sub, Folder.id == learned_count_sub.c.folder_id
+    ).outerjoin(
+        due_count_sub, Folder.id == due_count_sub.c.folder_id
     ).filter(
         Folder.user_id == current_user.id
     ).all()
@@ -47,14 +69,14 @@ def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_
             "created_at": f.created_at,
             "word_count": f.word_count,
             "learned_count": f.learned_count,
-            "due_count": f.word_count - f.learned_count
+            "due_count": f.due_count
         })
     
     return result
 
 @router.get("/{folder_id}", response_model=FolderWithWords)
 def get_folder_by_id(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # Eager load words and their translations in 2 optimized queries (selectinload)
+    now = datetime.utcnow()
     folder = db.query(Folder).options(
         selectinload(Folder.words).selectinload(Word.translations)
     ).filter(
@@ -70,9 +92,21 @@ def get_folder_by_id(folder_id: int, db: Session = Depends(get_db), current_user
         ReviewState.folder_id == folder_id, ReviewState.score >= 4
     ).scalar() or 0
     
+    due_count = db.query(func.count(word_folder.c.word_id)).outerjoin(
+        ReviewState, 
+        (ReviewState.word_id == word_folder.c.word_id) & (ReviewState.folder_id == folder_id)
+    ).filter(
+        word_folder.c.folder_id == folder_id,
+        or_(
+            ReviewState.score == 0,
+            ReviewState.score == None,
+            ReviewState.next_review <= now
+        )
+    ).scalar() or 0
+
     folder.word_count = word_count
     folder.learned_count = learned_count
-    folder.due_count = word_count - learned_count
+    folder.due_count = due_count
     
     return folder
 
@@ -110,7 +144,6 @@ def delete_folder(folder_id: int, db: Session = Depends(get_db), current_user: U
 
 @router.get("/{folder_id}/export")
 def export_folder(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # Eager load translations for export to avoid N+1
     folder = db.query(Folder).options(
         selectinload(Folder.words).selectinload(Word.translations)
     ).filter(

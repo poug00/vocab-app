@@ -7,11 +7,11 @@ interface RatingSystemProps {
 
 export const RatingSystem = ({ onRate, isVisible }: RatingSystemProps) => {
   const scores = [
-    { value: 1, label: 'Hard', color: 'bg-feminine shadow-feminine/30' },
-    { value: 2, label: 'Good', color: 'bg-accent shadow-accent/30' },
-    { value: 3, label: 'Okay', color: 'bg-surface shadow-surface/30' },
+    { value: 1, label: 'Again', color: 'bg-feminine shadow-feminine/30' },
+    { value: 2, label: 'Hard', color: 'bg-accent shadow-accent/30' },
+    { value: 3, label: 'Good', color: 'bg-surface shadow-surface/30' },
     { value: 4, label: 'Easy', color: 'bg-masculine shadow-masculine/30' },
-    { value: 5, label: 'Super', color: 'bg-neuter shadow-neuter/50 scale-110' },
+    { value: 5, label: 'Perfect', color: 'bg-neuter shadow-neuter/50 scale-110' },
   ];
 
   return (

@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy import Column, String, Integer, Boolean, ForeignKey, DateTime, Table
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -60,6 +60,7 @@ class ReviewState(Base):
     score = Column(Integer, default=0, index=True) # 0 means unreviewed
     review_count = Column(Integer, default=0)
     last_reviewed = Column(DateTime, nullable=True, index=True)
+    next_review = Column(DateTime, default=datetime.utcnow, index=True)
 
 class ReviewLog(Base):
     __tablename__ = "review_logs"

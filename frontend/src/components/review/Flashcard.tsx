@@ -86,7 +86,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
                   {word.german}
                 </h2>
                 {word.plural && (
-                  <div className="inline-block px-4 py-1 rounded-xl bg-black/10 text-slate-900 font-bold text-lg border border-black/5">
+                  <div className="inline-block px-4 py-1 rounded-xl bg-accent/20 text-accent font-black text-lg border-2 border-accent/40 shadow-xl shadow-accent/5 backdrop-blur-md">
                     pl: {word.plural}
                   </div>
                 )}

@@ -135,7 +135,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                           className={cn(
                             "flex flex-col items-center gap-2 p-4 rounded-2xl transition-all border-2",
                             partOfSpeech === type.id 
-                              ? "bg-indigo-600 border-indigo-600 text-white shadow-lg scale-105" 
+                              ? "bg-masculine border-masculine text-white shadow-lg scale-105" 
                               : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-500 hover:bg-white dark:hover:bg-white/10"
                           )}
                         >
@@ -192,13 +192,36 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                     </motion.div>
                   )}
 
-                  <div>
-                    <label className={labelClasses}>Übersetzungen (Kommata-getrennt)</label>
-                    <div className="relative group">
-                      <div className="absolute inset-y-0 left-4 flex items-center text-slate-300 group-focus-within:text-masculine transition-colors">
-                        <Languages className="w-4 h-4" />
+                  <div className="space-y-6">
+                    <div>
+                      <label className={labelClasses}>Übersetzungen (Kommata-getrennt)</label>
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-4 flex items-center text-slate-300 group-focus-within:text-masculine transition-colors">
+                          <Languages className="w-4 h-4" />
+                        </div>
+                        <input type="text" value={translations.join(', ')} onChange={(e) => setTranslations(e.target.value.split(',').map(s => s.trim()))} className={cn(inputClasses, "pl-12")} />
                       </div>
-                      <input type="text" value={translations.join(', ')} onChange={(e) => setTranslations(e.target.value.split(',').map(s => s.trim()))} className={cn(inputClasses, "pl-12")} />
+                    </div>
+
+                    <div>
+                      <label className={labelClasses}>Beispielsatz</label>
+                      <textarea 
+                        value={example} 
+                        onChange={(e) => setExample(e.target.value)} 
+                        className={cn(inputClasses, "resize-none h-24")} 
+                        placeholder="Wie wird das Wort im Satz verwendet?"
+                      />
+                    </div>
+
+                    <div>
+                      <label className={labelClasses}>Notiz</label>
+                      <input 
+                        type="text" 
+                        value={note} 
+                        onChange={(e) => setNote(e.target.value)} 
+                        className={inputClasses} 
+                        placeholder="Zusätzliche Infos..."
+                      />
                     </div>
                   </div>
 
