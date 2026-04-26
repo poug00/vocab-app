@@ -1,0 +1,36 @@
+'use client';
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+
+export function useAuth() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    setIsAuthenticated(!!token);
+  }, []);
+
+  const logout = useCallback(() => {
+    queryClient.clear();
+    localStorage.removeItem('token');
+    document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    setIsAuthenticated(false);
+    router.push('/login');
+  }, [router, queryClient]);
+
+  const login = useCallback((token: string) => {
+    localStorage.setItem('token', token);
+    document.cookie = `vocab_token=${token}; path=/; max-age=86400; SameSite=Lax`;
+    setIsAuthenticated(true);
+    router.push('/dashboard');
+  }, [router]);
+
+  return {
+    isAuthenticated,
+    logout,
+    login
+  };
+}

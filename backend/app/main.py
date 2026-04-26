@@ -39,10 +39,23 @@ app.include_router(folders.router)
 app.include_router(words.router)
 app.include_router(review.router)
 
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from app.db.database import get_db
+
 @app.get("/health")
-def health_check():
-    return {
-        "status": "ok",
-        "version": "1.0.0",
-        "uptime_info": "Operational"
-    }
+def health_check(db: Session = Depends(get_db)):
+    try:
+        # Ping database
+        db.execute(text("SELECT 1"))
+        return {
+            "status": "healthy",
+            "database": "connected",
+            "version": "1.0.0"
+        }
+    except Exception as e:
+        return {
+            "status": "unhealthy",
+            "database": "disconnected",
+            "error": str(e)
+        }
