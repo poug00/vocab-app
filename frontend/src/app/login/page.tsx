@@ -102,6 +102,11 @@ export default function LoginPage() {
                   required
                 />
               </div>
+              {!isLogin && (
+                <p className="mt-2 text-[9px] text-slate-400 font-bold uppercase tracking-widest px-1">
+                  Mind. 8 Zeichen, inkl. Groß/Klein, Zahl & Sonderzeichen
+                </p>
+              )}
             </div>
 
             <Button

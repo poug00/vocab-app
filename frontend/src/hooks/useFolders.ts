@@ -9,7 +9,8 @@ export function useFolders() {
     queryFn: async () => {
       const res = await api.get('/folders');
       return res.data;
-    }
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const createFolder = useMutation({
