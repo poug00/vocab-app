@@ -27,6 +27,8 @@ export default function LoginPage() {
         
         const res = await api.post('/auth/login', formData);
         localStorage.setItem('token', res.data.access_token);
+        // Set cookie for middleware
+        document.cookie = `vocab_token=${res.data.access_token}; path=/; max-age=86400; SameSite=Lax`;
         router.push('/dashboard');
       } else {
         await api.post('/auth/register', { email, password });

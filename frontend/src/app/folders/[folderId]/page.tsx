@@ -10,17 +10,22 @@ import { WordTable } from '@/components/word/WordTable';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useRouter } from 'next/navigation';
 import { ImportWordsModal } from '@/components/word/ImportWordsModal';
+import { Dialog } from '@/components/ui/Dialog';
 
 export default function FolderDetailsPage({ params }: { params: Promise<{ folderId: string }> }) {
   const { folderId } = use(params);
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showRenameModal, setShowRenameModal] = useState(false);
+  const [newName, setNewName] = useState('');
 
   const { data: folder, isLoading, error, refetch } = useQuery({
     queryKey: ['folder', folderId],
     queryFn: async () => {
       const res = await api.get(`/folders/${folderId}`);
+      setNewName(res.data.name);
       return res.data;
     }
   });
@@ -31,8 +36,11 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
   });
 
   const renameFolderMutation = useMutation({
-    mutationFn: async (newName: string) => api.put(`/folders/${folderId}`, { name: newName }),
-    onSuccess: () => refetch()
+    mutationFn: async (updatedName: string) => api.put(`/folders/${folderId}`, { name: updatedName }),
+    onSuccess: () => {
+      refetch();
+      setShowRenameModal(false);
+    }
   });
 
   const handleExport = async () => {
@@ -50,24 +58,19 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
     }
   };
 
-  const handleRename = () => {
-    const newName = prompt('Neuer Name für den Ordner:', folder.name);
-    if (newName && newName.trim() !== folder.name) {
+  const handleConfirmRename = () => {
+    if (newName.trim() && newName.trim() !== folder.name) {
       renameFolderMutation.mutate(newName.trim());
-    }
-  };
-
-  const handleDelete = () => {
-    if (confirm('Bist du sicher, dass du diesen gesamten Ordner löschen möchtest? Alle Vokabeln darin gehen verloren.')) {
-      deleteFolderMutation.mutate();
+    } else {
+      setShowRenameModal(false);
     }
   };
 
   if (isLoading) return (
     <div className="min-h-[60vh] flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-slate-400 font-bold animate-pulse">Wörter werden geladen...</p>
+        <div className="w-12 h-12 border-4 border-masculine border-t-transparent rounded-full animate-spin" />
+        <p className="text-slate-400 font-bold animate-pulse uppercase text-[10px] tracking-widest">Wörter werden geladen...</p>
       </div>
     </div>
   );
@@ -75,9 +78,9 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
   if (error) return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center">
       <div className="bg-rose-50 text-rose-500 p-8 rounded-[40px] border border-rose-100 max-w-md">
-        <p className="font-black text-2xl mb-4">Upps! Ordner nicht gefunden</p>
-        <p className="text-rose-400 font-medium mb-8">Der Ordner existiert entweder nicht oder du hast keine Zugriffsberechtigung.</p>
-        <Button variant="primary" onClick={() => window.location.href = '/dashboard'}>
+        <p className="font-black text-2xl mb-4 uppercase tracking-tight text-feminine">Upps! Ordner nicht gefunden</p>
+        <p className="text-slate-500 font-medium mb-8">Der Ordner existiert entweder nicht oder du hast keine Zugriffsberechtigung.</p>
+        <Button variant="primary" onClick={() => window.location.href = '/dashboard'} className="bg-masculine">
           Zurück zum Dashboard
         </Button>
       </div>
@@ -85,32 +88,32 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
   );
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen p-4 sm:p-8 selection:bg-masculine selection:text-white pb-32">
       <div className="max-w-6xl mx-auto">
         <Breadcrumbs items={[{ label: folder.name }]} />
         
         <header className="flex flex-col gap-10 mb-16">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl p-8 sm:p-12 rounded-[48px] border border-slate-100 dark:border-white/5 shadow-2xl shadow-indigo-100/20 dark:shadow-none">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 bg-white/5 dark:bg-slate-900/50 backdrop-blur-xl p-8 sm:p-12 rounded-[48px] border border-white/5 shadow-2xl">
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <div className="bg-indigo-600 p-4 rounded-[24px] text-white shadow-xl shadow-indigo-200 dark:shadow-none">
+                <div className="bg-masculine p-4 rounded-[24px] text-white shadow-xl shadow-masculine/20">
                   <BookOpen className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
                   <span className="text-slate-400 font-black uppercase tracking-[0.2em] text-[10px]">Vokabel-Ordner</span>
                   <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs">Aktiv</span>
+                    <div className="w-2 h-2 rounded-full bg-neuter animate-pulse" />
+                    <span className="text-neuter font-bold text-xs uppercase tracking-widest">Aktiv</span>
                   </div>
                 </div>
               </div>
               <div>
                 <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white leading-none tracking-tighter mb-4">{folder.name}</h1>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={handleRename} className="text-slate-400 hover:text-indigo-600">
+                  <Button variant="ghost" size="sm" onClick={() => setShowRenameModal(true)} className="text-slate-400 hover:text-masculine px-4">
                     <Edit3 className="w-4 h-4 mr-2" /> Umbenennen
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={handleDelete} className="text-slate-400 hover:text-rose-500">
+                  <Button variant="ghost" size="sm" onClick={() => setShowDeleteConfirm(true)} className="text-slate-400 hover:text-feminine px-4">
                     <Trash2 className="w-4 h-4 mr-2" /> Löschen
                   </Button>
                 </div>
@@ -121,17 +124,17 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
               <Button 
                 variant="primary" 
                 size="xl" 
-                className="flex-1 lg:flex-none shadow-2xl shadow-indigo-500/20 py-6 px-10 rounded-[28px] hover:scale-105 active:scale-95 transition-all group"
+                className="flex-1 lg:flex-none shadow-2xl shadow-masculine/20 bg-masculine py-6 px-10 rounded-[28px]"
                 onClick={() => window.location.href = `/review/${folderId}`}
               >
-                <Play className="w-6 h-6 fill-current group-hover:translate-x-0.5 transition-transform" /> 
+                <Play className="w-6 h-6 fill-current" /> 
                 <span className="text-lg">Review starten</span>
               </Button>
               <div className="flex gap-4">
                 <Button 
                   variant="outline" 
                   size="xl" 
-                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] border-2 border-slate-200 dark:border-white/10 hover:border-indigo-600 dark:hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/5 hover:scale-105 active:scale-95 transition-all text-slate-900 dark:text-white"
+                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
                   title="Wort hinzufügen"
                 >
@@ -140,7 +143,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
                 <Button 
                   variant="outline" 
                   size="xl" 
-                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] border-2 border-slate-200 dark:border-white/10 hover:border-indigo-600 hover:scale-105 active:scale-95 transition-all text-slate-900 dark:text-white"
+                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={() => setIsImportModalOpen(true)}
                   title="Wörter importieren"
                 >
@@ -149,7 +152,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
                 <Button 
                   variant="outline" 
                   size="xl" 
-                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] border-2 border-slate-200 dark:border-white/10 hover:border-indigo-600 hover:scale-105 active:scale-95 transition-all text-slate-900 dark:text-white"
+                  className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={handleExport}
                   title="Ordner exportieren"
                 >
@@ -167,7 +170,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
             dueCount={folder.due_count} 
           />
           
-          <div className="bg-white/30 dark:bg-slate-900/30 rounded-[48px] p-2 border border-slate-100 dark:border-white/5 shadow-inner">
+          <div className="bg-white/5 dark:bg-slate-900/30 rounded-[48px] p-2 border border-white/5 shadow-inner">
             <WordTable words={folder.words} folderId={folderId} onSuccess={refetch} />
           </div>
         </section>
@@ -178,6 +181,38 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={refetch}
+      />
+
+      <Dialog 
+        isOpen={showRenameModal}
+        onClose={() => setShowRenameModal(false)}
+        title="Sammlung umbenennen"
+        confirmLabel="Änderungen speichern"
+        variant="info"
+        onConfirm={handleConfirmRename}
+        isLoading={renameFolderMutation.isPending}
+      >
+        <div className="w-full text-left">
+          <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Neuer Name</label>
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            className="w-full border-2 border-slate-100 bg-slate-50 p-4 rounded-2xl text-slate-900 dark:text-white dark:bg-slate-800 dark:border-white/5 outline-none focus:border-masculine transition-all font-bold"
+            autoFocus
+          />
+        </div>
+      </Dialog>
+
+      <Dialog 
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        title="Sammlung löschen?"
+        description={`Möchtest du "${folder.name}" wirklich löschen? Alle enthaltenen Vokabeln werden dauerhaft entfernt.`}
+        variant="danger"
+        confirmLabel="Dauerhaft löschen"
+        onConfirm={() => deleteFolderMutation.mutate()}
+        isLoading={deleteFolderMutation.isPending}
       />
     </div>
   );

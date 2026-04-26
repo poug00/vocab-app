@@ -1,0 +1,13 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.git
+.gitignore
+.dockerignore
+venv
+.venv
+alembic.ini
+alembic
+*.db

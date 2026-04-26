@@ -1,10 +1,13 @@
-from pydantic import BaseModel, EmailStr
-from uuid import UUID
-from datetime import datetime
+from pydantic import BaseModel, EmailStr, Field
 
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(
+        ..., 
+        min_length=8,
+        description="Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number and one special character.",
+        pattern=r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+    )
 
 class UserResponse(BaseModel):
     id: UUID
