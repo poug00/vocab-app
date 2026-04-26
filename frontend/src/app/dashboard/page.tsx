@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation';
 import { FolderCard } from '@/components/folder/FolderCard';
 import { CreateFolderModal } from '@/components/folder/CreateFolderModal';
 import { Button } from '@/components/ui/Button';
-import { LogOut, Plus, LayoutGrid, Sparkles, BarChart3, Folder as FolderIcon } from 'lucide-react';
+import { LogOut, Plus, LayoutGrid, Sparkles, BarChart3, Folder as FolderIcon, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StatsTab } from '@/components/dashboard/StatsTab';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -28,19 +29,10 @@ const itemVariants = {
 export default function DashboardPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { logout, isLoggingOut } = useAuth();
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'folders' | 'stats'>('folders');
   const { folders, isLoading, createFolder, deleteFolder, updateFolder } = useFolders();
-
-  const handleLogout = useCallback(() => {
-    // 1. Clear all data caches
-    queryClient.clear();
-    // 2. Clear tokens
-    localStorage.removeItem('token');
-    document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    // 3. Redirect
-    router.push('/login');
-  }, [router, queryClient]);
 
   const handleCreateFolder = useCallback((name: string) => {
     createFolder.mutate(name, {
@@ -50,7 +42,6 @@ export default function DashboardPage() {
 
   const folderList = useMemo(() => folders || [], [folders]);
 
-  // FIX: Folders disappearing - only show full screen loader on absolute initial load (no cache)
   if (isLoading && folderList.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#020617]">
@@ -67,6 +58,32 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#020617] selection:bg-masculine selection:text-white pb-32">
+      {/* Logout Overlay */}
+      <AnimatePresence>
+        {isLoggingOut && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xl flex flex-col items-center justify-center text-center p-6"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="bg-slate-900 border border-white/5 p-12 rounded-[48px] shadow-2xl max-w-sm w-full"
+            >
+              <div className="w-20 h-20 bg-masculine/10 rounded-[32px] flex items-center justify-center mx-auto mb-8 text-masculine">
+                <Loader2 className="w-10 h-10 animate-spin" />
+              </div>
+              <h2 className="text-2xl font-black text-white mb-2 tracking-tight text-center">Auf Wiedersehen!</h2>
+              <p className="text-slate-400 font-medium text-sm leading-relaxed">
+                Du wirst sicher abgemeldet. Wir speichern deine Lernfortschritte.
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.div 
         initial="hidden"
         animate="visible"
@@ -120,7 +137,7 @@ export default function DashboardPage() {
               </button>
             </div>
             <Button 
-              onClick={handleLogout}
+              onClick={logout}
               variant="ghost"
               size="lg"
               className="text-slate-400 hover:text-feminine hover:bg-feminine/5 px-4 ml-auto sm:ml-0 rounded-2xl"
@@ -131,11 +148,6 @@ export default function DashboardPage() {
         </header>
 
         <div className="relative min-h-[400px]">
-          {/* 
-              FIX: Removed AnimatePresence mode="wait" because it completely unmounts the previous tab 
-              before mounting the next, which can feel like data disappearing if the next tab is slow.
-              Instead, we use a simple conditional that preserves height and visibility.
-          */}
           <AnimatePresence initial={false}>
             {activeTab === 'folders' ? (
               <motion.div

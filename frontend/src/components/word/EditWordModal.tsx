@@ -105,8 +105,13 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
         {isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-            <motion.div initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 40 }} className="relative bg-white dark:bg-slate-900 rounded-[48px] overflow-hidden w-full max-w-2xl shadow-2xl border border-white/5 max-h-[90vh] overflow-y-auto">
-              <div className="p-8 sm:p-12">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 40 }} 
+              animate={{ opacity: 1, scale: 1, y: 0 }} 
+              exit={{ opacity: 0, scale: 0.9, y: 40 }} 
+              className="relative bg-white dark:bg-slate-900 rounded-[48px] w-full max-w-2xl shadow-2xl border border-white/5 max-h-[90vh] flex flex-col"
+            >
+              <div className="p-8 sm:p-12 overflow-y-auto">
                 <div className="flex items-center gap-4 mb-8">
                   <div className="p-3 rounded-2xl bg-masculine text-white shadow-xl shadow-masculine/20">
                     <Edit3 className="w-6 h-6" />

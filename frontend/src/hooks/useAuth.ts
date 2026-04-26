@@ -7,17 +7,24 @@ export function useAuth() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
     setIsAuthenticated(!!token);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    setIsLoggingOut(true);
+    
+    // Smooth transition delay
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
     queryClient.clear();
     localStorage.removeItem('token');
     document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     setIsAuthenticated(false);
+    setIsLoggingOut(false);
     router.push('/login');
   }, [router, queryClient]);
 
@@ -30,6 +37,7 @@ export function useAuth() {
 
   return {
     isAuthenticated,
+    isLoggingOut,
     logout,
     login
   };

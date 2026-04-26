@@ -45,11 +45,11 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   };
 
   return (
-    <Card className="p-0 overflow-hidden border-none shadow-indigo-100/10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-[40px]">
+    <Card className="p-0 border-none shadow-indigo-100/10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-[40px] relative">
       <div className="p-8 sm:p-10 border-b border-slate-100 dark:border-white/5 space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-3 rounded-2xl bg-masculine/10 text-masculine">
                <BookOpen className="w-6 h-6" />
             </div>
             <div>
@@ -57,8 +57,14 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">Insgesamt {words.length} Einträge</p>
             </div>
           </div>
-          {words.length > 0 && folderId && (
-            <Button variant="primary" size="md" onClick={() => window.location.href = `/words/new?folderId=${folderId}`} className="rounded-xl px-6">
+          {/* Always show Add button if folderId is present */}
+          {folderId && (
+            <Button 
+              variant="primary" 
+              size="md" 
+              onClick={() => window.location.href = `/words/new?folderId=${folderId}`} 
+              className="rounded-xl px-6 bg-masculine"
+            >
               <Plus className="w-4 h-4 mr-2" /> Wort hinzufügen
             </Button>
           )}
@@ -67,19 +73,19 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
         {/* Search Bar */}
         <div className="relative group max-w-xl">
           <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
-            <Search className="w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+            <Search className="w-5 h-5 text-slate-400 group-focus-within:text-masculine transition-colors" />
           </div>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Nach Deutsch oder Übersetzung suchen..."
-            className="w-full bg-slate-50 dark:bg-white/5 border-2 border-slate-100 dark:border-white/5 py-4 pl-14 pr-12 rounded-2xl outline-none focus:border-indigo-500/50 focus:ring-4 focus:ring-indigo-500/5 transition-all font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
+            className="w-full bg-slate-50 dark:bg-white/5 border-2 border-slate-100 dark:border-white/5 py-4 pl-14 pr-12 rounded-2xl outline-none focus:border-masculine/50 focus:ring-4 focus:ring-masculine/5 transition-all font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
           />
           {searchTerm && (
             <button 
               onClick={() => setSearchTerm('')}
-              className="absolute inset-y-0 right-4 flex items-center p-2 text-slate-400 hover:text-rose-500 transition-colors"
+              className="absolute inset-y-0 right-4 flex items-center p-2 text-slate-400 hover:text-feminine transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -136,7 +142,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                   <td className="px-10 py-8 text-right">
                     <button 
                       onClick={() => handleEditClick(word)}
-                      className="text-slate-300 hover:text-indigo-600 transition-all p-3 rounded-[20px] hover:bg-indigo-50 dark:hover:bg-indigo-500/10 hover:rotate-90"
+                      className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10 hover:rotate-90"
                     >
                       <Settings className="w-5 h-5" />
                     </button>
@@ -150,19 +156,20 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                 <td colSpan={3} className="px-10 py-32 text-center">
                   <div className="max-w-md mx-auto">
                     <div className="w-20 h-20 bg-slate-50 dark:bg-white/5 rounded-[32px] flex items-center justify-center mx-auto mb-8 border-2 border-dashed border-slate-200 dark:border-white/10">
-                      <Search className="w-10 h-10 text-slate-300" />
+                      <Plus className="w-10 h-10 text-slate-300" />
                     </div>
-                    <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3">Keine Treffer</h3>
+                    <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3">Keine Wörter gefunden</h3>
                     <p className="text-slate-400 font-medium mb-10 leading-relaxed">
-                      Wir konnten keine Wörter finden, die deiner Suche entsprechen.
+                      Dieser Ordner ist noch leer. Füge dein erstes Wort hinzu, um mit dem Lernen zu beginnen!
                     </p>
-                    {searchTerm && (
+                    {folderId && (
                       <Button 
-                        onClick={() => setSearchTerm('')}
-                        variant="ghost"
-                        className="text-indigo-600"
+                        onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
+                        variant="primary"
+                        size="lg"
+                        className="rounded-2xl px-8 shadow-xl bg-masculine"
                       >
-                        Suche zurücksetzen
+                        <Plus className="w-5 h-5 mr-2" /> Erstes Wort hinzufügen
                       </Button>
                     )}
                   </div>

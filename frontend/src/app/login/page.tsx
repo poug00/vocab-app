@@ -62,15 +62,22 @@ export default function LoginPage() {
           </h2>
           
           {error && (
-            <div className={`p-5 rounded-2xl mb-8 text-sm font-bold border flex items-center gap-3 ${
+            <div className={`p-6 rounded-[24px] mb-8 text-sm font-bold border flex flex-col items-center text-center gap-3 animate-in fade-in slide-in-from-top-4 ${
               error.includes('erfolgreich') 
                 ? 'bg-neuter/10 text-neuter border-neuter/20' 
                 : 'bg-feminine/10 text-feminine border-feminine/20'
             }`}>
-              <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${
-                error.includes('erfolgreich') ? 'bg-neuter' : 'bg-feminine'
-              }`} />
-              {error}
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
+                error.includes('erfolgreich') ? 'bg-neuter text-white' : 'bg-feminine text-white'
+              }`}>
+                {error.includes('erfolgreich') ? <Sparkles className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
+              </div>
+              <p>{error}</p>
+              {error.includes('erfolgreich') && (
+                <Button variant="primary" size="sm" onClick={() => { setIsLogin(true); setError(''); }} className="mt-2 bg-neuter hover:bg-neuter/90">
+                   Jetzt einloggen
+                </Button>
+              )}
             </div>
           )}
 
