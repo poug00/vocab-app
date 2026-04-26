@@ -10,6 +10,7 @@ import { LogOut, Plus, LayoutGrid, Sparkles, BarChart3, Folder as FolderIcon } f
 import { motion, AnimatePresence } from 'framer-motion';
 import { StatsTab } from '@/components/dashboard/StatsTab';
 import { cn } from '@/lib/utils';
+import { useQueryClient } from '@tanstack/react-query';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -26,15 +27,20 @@ const itemVariants = {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'folders' | 'stats'>('folders');
   const { folders, isLoading, createFolder, deleteFolder, updateFolder } = useFolders();
 
   const handleLogout = useCallback(() => {
+    // 1. Clear all data caches
+    queryClient.clear();
+    // 2. Clear tokens
     localStorage.removeItem('token');
     document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    // 3. Redirect
     router.push('/login');
-  }, [router]);
+  }, [router, queryClient]);
 
   const handleCreateFolder = useCallback((name: string) => {
     createFolder.mutate(name, {
@@ -44,7 +50,7 @@ export default function DashboardPage() {
 
   const folderList = useMemo(() => folders || [], [folders]);
 
-  // Initial load only - sub-components handle their own loading states for tab switches
+  // FIX: Folders disappearing - only show full screen loader on absolute initial load (no cache)
   if (isLoading && folderList.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#020617]">
@@ -125,14 +131,19 @@ export default function DashboardPage() {
         </header>
 
         <div className="relative min-h-[400px]">
-          <AnimatePresence mode="wait" initial={false}>
+          {/* 
+              FIX: Removed AnimatePresence mode="wait" because it completely unmounts the previous tab 
+              before mounting the next, which can feel like data disappearing if the next tab is slow.
+              Instead, we use a simple conditional that preserves height and visibility.
+          */}
+          <AnimatePresence initial={false}>
             {activeTab === 'folders' ? (
               <motion.div
                 key="folders-tab"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.15 }}
                 className="space-y-12"
               >
                 <div className="flex items-center justify-between">
@@ -191,10 +202,10 @@ export default function DashboardPage() {
             ) : (
               <motion.div
                 key="stats-tab"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.15 }}
               >
                 <StatsTab />
               </motion.div>

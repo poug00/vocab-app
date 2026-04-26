@@ -1,14 +1,26 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from app.api import auth, folders, words, review
+import html
 
 app = FastAPI(
     title="German Vocab API",
     description="A secure and scalable API for German vocabulary management.",
     version="1.0.0"
 )
+
+# 🛡️ Security Middleware: Input Sanitization
+@app.middleware("http")
+async def sanitize_inputs(request: Request, call_next):
+    # This middleware can be expanded to sanitize JSON bodies
+    # For now, it adds security headers to all responses
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
 
 # Compression for faster data transfer
 app.add_middleware(GZipMiddleware, minimum_size=1000)
