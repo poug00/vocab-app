@@ -17,8 +17,8 @@ export function useAuth() {
   const logout = useCallback(async () => {
     setIsLoggingOut(true);
     
-    // Smooth transition delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    // Snappier transition delay
+    await new Promise(resolve => setTimeout(resolve, 600));
 
     queryClient.clear();
     localStorage.removeItem('token');

@@ -11,6 +11,8 @@ export function useFolders() {
       return res.data;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 
   const createFolder = useMutation({
