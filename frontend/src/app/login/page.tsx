@@ -4,15 +4,19 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Sparkles, Mail, Lock, ArrowRight } from 'lucide-react';
+import { Sparkles, Mail, Lock, ArrowRight, HelpCircle } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { Dialog } from '@/components/ui/Dialog';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showForgotDialog, setShowForgotDialog] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,10 +30,7 @@ export default function LoginPage() {
         formData.append('password', password);
         
         const res = await api.post('/auth/login', formData);
-        localStorage.setItem('token', res.data.access_token);
-        // Set cookie for middleware
-        document.cookie = `vocab_token=${res.data.access_token}; path=/; max-age=86400; SameSite=Lax`;
-        router.push('/dashboard');
+        login(res.data.access_token, res.data.refresh_token);
       } else {
         await api.post('/auth/register', { email, password });
         setIsLogin(true);
@@ -52,7 +53,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-masculine rounded-[32px] text-white shadow-2xl shadow-masculine/20 mb-8">
             <Sparkles className="w-10 h-10" />
           </div>
-          <h1 className="text-5xl font-black text-slate-900 dark:text-white mb-2 tracking-tighter">Wortschatz</h1>
+          <h1 className="text-5xl font-black text-slate-900 dark:text-white mb-2 tracking-tighter leading-none">Wortschatz</h1>
           <p className="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px]">Bright Spaced Repetition</p>
         </div>
 
@@ -97,7 +98,18 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="relative">
-              <label className={labelClasses}>Passwort</label>
+              <div className="flex justify-between items-center mb-2 px-1">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Passwort</label>
+                {isLogin && (
+                  <button 
+                    type="button"
+                    onClick={() => setShowForgotDialog(true)}
+                    className="text-[10px] font-black text-masculine hover:underline uppercase tracking-widest"
+                  >
+                    Vergessen?
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300" />
                 <input
@@ -110,8 +122,8 @@ export default function LoginPage() {
                 />
               </div>
               {!isLogin && (
-                <p className="mt-2 text-[9px] text-slate-400 font-bold uppercase tracking-widest px-1">
-                  Mind. 8 Zeichen, inkl. Groß/Klein, Zahl & Sonderzeichen
+                <p className="mt-3 text-[9px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed px-1">
+                  Mind. 8 Zeichen (Groß/Klein, Zahl & Sonderzeichen)
                 </p>
               )}
             </div>
@@ -128,7 +140,7 @@ export default function LoginPage() {
           </form>
 
           <div className="text-center mt-10">
-            <p className="text-slate-400 font-bold text-sm">
+            <p className="text-slate-400 font-bold text-sm tracking-tight">
               {isLogin ? "Noch kein Konto? " : "Bereits registriert? "}
               <button 
                 onClick={() => { setIsLogin(!isLogin); setError(''); }}
@@ -140,6 +152,16 @@ export default function LoginPage() {
           </div>
         </Card>
       </div>
+
+      <Dialog
+        isOpen={showForgotDialog}
+        onClose={() => setShowForgotDialog(false)}
+        title="Passwort vergessen?"
+        description="Die automatische Passwort-Wiederherstellung wird in Kürze verfügbar sein. Bitte wende dich vorerst an den Support."
+        variant="info"
+        confirmLabel="Verstanden"
+        onConfirm={() => setShowForgotDialog(false)}
+      />
     </div>
   );
 }

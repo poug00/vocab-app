@@ -22,14 +22,18 @@ export function useAuth() {
 
     queryClient.clear();
     localStorage.removeItem('token');
+    localStorage.removeItem('refresh_token');
     document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     setIsAuthenticated(false);
     setIsLoggingOut(false);
     router.push('/login');
   }, [router, queryClient]);
 
-  const login = useCallback((token: string) => {
+  const login = useCallback((token: string, refreshToken?: string) => {
     localStorage.setItem('token', token);
+    if (refreshToken) {
+      localStorage.setItem('refresh_token', refreshToken);
+    }
     document.cookie = `vocab_token=${token}; path=/; max-age=86400; SameSite=Lax`;
     setIsAuthenticated(true);
     router.push('/dashboard');

@@ -1,20 +1,27 @@
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 from app.api import auth, folders, words, review
-import html
+from app.core.config import settings
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from app.db.database import get_db
 
+limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"])
 app = FastAPI(
-    title="German Vocab API",
+    title=settings.PROJECT_NAME,
     description="A secure and scalable API for German vocabulary management.",
-    version="1.0.0"
+    version=settings.VERSION
 )
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# 🛡️ Security Middleware: Input Sanitization
+# 🛡️ Security Middleware: Input Sanitization & Headers
 @app.middleware("http")
 async def sanitize_inputs(request: Request, call_next):
-    # This middleware can be expanded to sanitize JSON bodies
-    # For now, it adds security headers to all responses
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -22,7 +29,7 @@ async def sanitize_inputs(request: Request, call_next):
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
-# Compression for faster data transfer
+# Compression
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Security: CORS
@@ -39,19 +46,14 @@ app.include_router(folders.router)
 app.include_router(words.router)
 app.include_router(review.router)
 
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from app.db.database import get_db
-
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
     try:
-        # Ping database
         db.execute(text("SELECT 1"))
         return {
             "status": "healthy",
             "database": "connected",
-            "version": "1.0.0"
+            "version": settings.VERSION
         }
     except Exception as e:
         return {
