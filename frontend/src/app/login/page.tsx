@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Sparkles, Mail, Lock, ArrowRight, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog } from '@/components/ui/Dialog';
+import { useMutation } from '@tanstack/react-query';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +18,15 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showForgotDialog, setShowForgotDialog] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSuccess, setForgotSuccess] = useState(false);
+
+  const forgotPasswordMutation = useMutation({
+    mutationFn: (email: string) => api.post('/auth/forgot-password', { email }),
+    onSuccess: () => {
+      setForgotSuccess(true);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +50,12 @@ export default function LoginPage() {
       setError(err.response?.data?.detail || 'Ein Fehler ist aufgetreten');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleForgotSubmit = () => {
+    if (forgotEmail.trim()) {
+      forgotPasswordMutation.mutate(forgotEmail);
     }
   };
 
@@ -103,7 +119,11 @@ export default function LoginPage() {
                 {isLogin && (
                   <button 
                     type="button"
-                    onClick={() => setShowForgotDialog(true)}
+                    onClick={() => {
+                      setForgotSuccess(false);
+                      setForgotEmail('');
+                      setShowForgotDialog(true);
+                    }}
                     className="text-[10px] font-black text-masculine hover:underline uppercase tracking-widest"
                   >
                     Vergessen?
@@ -156,12 +176,33 @@ export default function LoginPage() {
       <Dialog
         isOpen={showForgotDialog}
         onClose={() => setShowForgotDialog(false)}
-        title="Passwort vergessen?"
-        description="Die automatische Passwort-Wiederherstellung wird in Kürze verfügbar sein. Bitte wende dich vorerst an den Support."
-        variant="info"
-        confirmLabel="Verstanden"
-        onConfirm={() => setShowForgotDialog(false)}
-      />
+        title={forgotSuccess ? "Email gesendet" : "Passwort vergessen?"}
+        description={forgotSuccess 
+          ? "Falls ein Konto mit dieser Email existiert, haben wir einen Reset-Link gesendet. (Checke im MVP die Backend-Konsole)"
+          : "Kein Problem! Gib deine Email ein und wir senden dir einen Link zum Zurücksetzen."
+        }
+        variant={forgotSuccess ? "success" : "info"}
+        confirmLabel={forgotSuccess ? "Schließen" : "Link anfordern"}
+        onConfirm={forgotSuccess ? () => setShowForgotDialog(false) : handleForgotSubmit}
+        isLoading={forgotPasswordMutation.isPending}
+      >
+        {!forgotSuccess && (
+          <div className="w-full text-left">
+            <label className={labelClasses}>Deine Email-Adresse</label>
+            <div className="relative">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300" />
+              <input
+                type="email"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                className={cn(inputClasses, "py-3")}
+                placeholder="email@beispiel.de"
+                autoFocus
+              />
+            </div>
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }

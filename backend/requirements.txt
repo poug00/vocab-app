@@ -10,3 +10,4 @@ python-multipart==0.0.6
 pydantic==2.5.2
 pydantic-settings==2.1.0
 pydantic[email]
+slowapi==0.1.9sentry-sdk==1.35.0

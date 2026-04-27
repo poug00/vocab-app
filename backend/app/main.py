@@ -9,6 +9,15 @@ from app.core.config import settings
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.db.database import get_db
+import sentry_sdk
+
+# Initialize Sentry
+if settings.SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=settings.SENTRY_DSN,
+        traces_sample_rate=1.0,
+        profiles_sample_rate=1.0,
+    )
 
 limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"])
 app = FastAPI(
