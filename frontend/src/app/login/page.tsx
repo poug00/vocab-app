@@ -8,6 +8,7 @@ import { Sparkles, Mail, Lock, ArrowRight, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog } from '@/components/ui/Dialog';
 import { useMutation } from '@tanstack/react-query';
+import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
   const router = useRouter();
