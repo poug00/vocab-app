@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './Button';
 import { X, AlertCircle, HelpCircle, CheckCircle2 } from 'lucide-react';
@@ -29,6 +30,20 @@ export const Dialog = ({
   onConfirm,
   isLoading
 }: DialogProps) => {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
   const icons = {
     danger: <AlertCircle className="w-10 h-10 text-feminine" />,
     warning: <AlertCircle className="w-10 h-10 text-accent" />,
@@ -43,10 +58,10 @@ export const Dialog = ({
     info: 'primary',
   } as const;
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -107,4 +122,9 @@ export const Dialog = ({
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) return null;
+
+  return createPortal(modalContent, document.body);
 };
+

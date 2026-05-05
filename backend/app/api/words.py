@@ -11,6 +11,7 @@ router = APIRouter(prefix="/words", tags=["Words"])
 
 @router.post("", response_model=WordResponse)
 def create_word(word_data: WordCreate, folder_id: Optional[int] = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    # 1. Create the base word object
     new_word = Word(
         user_id=current_user.id,
         german=word_data.german,
@@ -25,15 +26,20 @@ def create_word(word_data: WordCreate, folder_id: Optional[int] = None, db: Sess
         praeteritum=word_data.praeteritum
     )
     db.add(new_word)
-    db.flush() # Get ID
+    db.commit() # Commit here to get the ID definitively
+    db.refresh(new_word)
     
+    # 2. Add translations
     for t_str in word_data.translations:
         db.add(Translation(word_id=new_word.id, translation=t_str))
     
+    # 3. Link to folder if provided
     if folder_id:
         folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
-        if folder:
-            db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
+        if not folder:
+            raise HTTPException(status_code=404, detail="Folder not found or access denied")
+        db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
+
             
     db.commit()
     db.refresh(new_word)
@@ -75,11 +81,7 @@ def delete_word(word_id: int, db: Session = Depends(get_db), current_user: User 
     if not word:
         raise HTTPException(status_code=404, detail="Word not found")
     
-    # Manually delete references to avoid FK constraints
-    db.execute(word_folder.delete().where(word_folder.c.word_id == word_id))
-    db.query(ReviewState).filter(ReviewState.word_id == word_id).delete()
-    db.query(ReviewLog).filter(ReviewLog.word_id == word_id).delete()
-    
     db.delete(word)
     db.commit()
     return {"status": "deleted"}
+

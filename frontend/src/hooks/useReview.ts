@@ -7,17 +7,20 @@ export function useReview(folderId: string) {
   const [sessionCount, setSessionCount] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [forceReview, setForceReview] = useState(false);
 
   const { data: word, isLoading, refetch } = useQuery({
-    queryKey: ['reviewWord', folderId],
+    queryKey: ['reviewWord', folderId, forceReview],
     queryFn: async () => {
-      const res = await api.get(`/review/folders/${folderId}`);
+      const res = await api.get(`/review/folders/${folderId}${forceReview ? '?force=true' : ''}`);
       return res.data;
     },
     staleTime: 0,
     gcTime: 0,
     enabled: !isTransitioning,
+    retry: false,
   });
+
 
   const rateMutation = useMutation({
     mutationFn: async (score: number) => {
@@ -53,6 +56,8 @@ export function useReview(folderId: string) {
     setIsFlipped,
     sessionCount,
     handleRate,
-    isRating: rateMutation.isPending || isTransitioning
+    isRating: rateMutation.isPending || isTransitioning,
+    setForceReview
   };
 }
+

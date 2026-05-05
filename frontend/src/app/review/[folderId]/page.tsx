@@ -19,12 +19,15 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
     setIsFlipped, 
     sessionCount, 
     handleRate, 
-    isRating 
+    isRating,
+    setForceReview
   } = useReview(folderId);
 
   // Keyboard Shortcuts
   useKeyPress(' ', () => !isFlipped && setIsFlipped(true));
+  useKeyPress('p', () => !word && !isLoading && setForceReview(true));
   useKeyPress('1', () => isFlipped && handleRate(1));
+
   useKeyPress('2', () => isFlipped && handleRate(2));
   useKeyPress('3', () => isFlipped && handleRate(3));
   useKeyPress('4', () => isFlipped && handleRate(4));
@@ -45,14 +48,28 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
         </div>
         <h2 className="text-3xl font-black mb-4 text-white">Gut gemacht!</h2>
         <p className="text-slate-400 mb-10 leading-relaxed font-medium">Dieser Ordner ist für heute leer. Komm morgen wieder!</p>
-        <Link href="/dashboard" className="block">
-          <Button variant="primary" size="xl" className="w-full bg-masculine">
-            Dashboard
+        
+        <div className="flex flex-col gap-4">
+          <Button 
+            variant="secondary" 
+            size="xl" 
+            className="w-full bg-white/10 border-white/20 hover:bg-white/20 text-white font-black"
+            onClick={() => setForceReview(true)}
+          >
+            Trotzdem üben <span className="ml-2 text-[10px] text-white/40">(P)</span>
           </Button>
-        </Link>
+
+          
+          <Link href="/dashboard" className="block">
+            <Button variant="primary" size="xl" className="w-full bg-masculine">
+              Dashboard
+            </Button>
+          </Link>
+        </div>
       </motion.div>
     </div>
   );
+
 
   return (
     <div className="h-screen flex flex-col items-center p-4 sm:p-6 overflow-hidden bg-slate-950 text-white selection:bg-masculine selection:text-white">

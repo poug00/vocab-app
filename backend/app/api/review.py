@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.db.database import get_db
 from app.models.domain import ReviewState, User, Folder, ReviewLog
 from app.schemas.review import ReviewRating
@@ -12,15 +12,17 @@ from sqlalchemy import func, cast, Date
 router = APIRouter(prefix="/review", tags=["Review"])
 
 @router.get("/folders/{folder_id}", response_model=WordResponse)
-def get_review_word(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_review_word(folder_id: int, force: bool = False, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
         
-    word = get_next_word_for_review(db, folder_id)
+    word = get_next_word_for_review(db, folder_id, force=force)
     if not word:
-        raise HTTPException(status_code=404, detail="No words to review in this folder")
+        detail = "This folder is empty" if force else "No words to review in this folder"
+        raise HTTPException(status_code=404, detail=detail)
     return word
+
 
 @router.post("")
 def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -33,7 +35,7 @@ def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user:
         ReviewState.folder_id == rating.folder_id
     ).first()
     
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     
     # 🧠 Simple Spaced Repetition Logic:
     # 1 (Again): 1 minute (retry almost immediately)
@@ -82,20 +84,21 @@ def rate_word(rating: ReviewRating, db: Session = Depends(get_db), current_user:
 @router.get("/stats")
 def get_review_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     # Calculate start date (7 days ago)
-    today = datetime.utcnow().date()
+    today = datetime.now(timezone.utc).date()
     start_date = today - timedelta(days=6)
     
     stats = db.query(
-        cast(ReviewLog.reviewed_at, Date).label("date"),
+        func.date(ReviewLog.reviewed_at).label("date"),
         func.count(ReviewLog.id).label("count")
     ).join(
         Folder, ReviewLog.folder_id == Folder.id
     ).filter(
         Folder.user_id == current_user.id,
-        cast(ReviewLog.reviewed_at, Date) >= start_date
+        func.date(ReviewLog.reviewed_at) >= str(start_date)
     ).group_by(
-        cast(ReviewLog.reviewed_at, Date)
+        func.date(ReviewLog.reviewed_at)
     ).all()
+
     
     # Ensure every day in the last 7 days is present
     stats_dict = {str(s.date): s.count for s in stats}

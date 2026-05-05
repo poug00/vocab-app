@@ -8,7 +8,7 @@ from app.core.security import get_password_hash, verify_password, create_access_
 from app.core.config import settings
 from jose import jwt, JWTError
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -80,7 +80,7 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
     
     reset_token = secrets.token_urlsafe(32)
     user.reset_token = reset_token
-    user.reset_token_expires = datetime.utcnow() + timedelta(minutes=15)
+    user.reset_token_expires = datetime.now(timezone.utc) + timedelta(minutes=15)
     db.commit()
     
     # 📧 SMTP Logic would go here. For MVP, we log it:
@@ -92,7 +92,7 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
 def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(
         User.reset_token == request.token,
-        User.reset_token_expires > datetime.utcnow()
+        User.reset_token_expires > datetime.now(timezone.utc)
     ).first()
     
     if not user:

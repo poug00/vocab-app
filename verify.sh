@@ -5,11 +5,12 @@ set -e
 echo "🔍 Starting Verification Pipeline..."
 
 echo "-----------------------------------"
-echo "📂 Checking Backend..."
+echo "📂 Running Backend Tests..."
 cd backend
-# Simple syntax check for all python files
-find . -name "*.py" -not -path "*/venv/*" -exec python3 -m py_compile {} +
-echo "✅ Backend syntax is valid."
+# Run pytest with in-memory sqlite
+export DATABASE_URL="sqlite:///./test.db"
+pytest
+echo "✅ Backend tests passed."
 cd ..
 
 echo "-----------------------------------"

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import func, case, or_
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 from app.db.database import get_db
 from app.models.domain import Folder, User, word_folder, Word, ReviewState, Translation
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/folders", tags=["Folders"])
 
 @router.get("", response_model=List[FolderResponse])
 def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
 
     # Subquery to calculate word_count per folder
     word_count_sub = db.query(
@@ -76,7 +76,7 @@ def get_folders(db: Session = Depends(get_db), current_user: User = Depends(get_
 
 @router.get("/{folder_id}", response_model=FolderWithWords)
 def get_folder_by_id(folder_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     folder = db.query(Folder).options(
         selectinload(Folder.words).selectinload(Word.translations)
     ).filter(

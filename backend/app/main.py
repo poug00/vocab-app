@@ -28,18 +28,9 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# 🛡️ Security Middleware: Input Sanitization & Headers
-@app.middleware("http")
-async def sanitize_inputs(request: Request, call_next):
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["X-XSS-Protection"] = "1; mode=block"
-    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    return response
-
 # Compression
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
 
 # Security: CORS
 app.add_middleware(

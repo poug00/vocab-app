@@ -91,9 +91,12 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
               </div>
             </div>
             
-            <h2 className="text-2xl font-black text-slate-900 group-hover:text-masculine transition-colors mb-8 dark:text-white dark:group-hover:text-masculine line-clamp-2 leading-tight">
-              {folder.name}
-            </h2>
+            <div className="h-[64px] mb-8 overflow-hidden">
+              <h2 className="text-2xl font-black text-slate-900 group-hover:text-masculine transition-colors dark:text-white dark:group-hover:text-masculine line-clamp-2 leading-tight">
+                {folder.name}
+              </h2>
+            </div>
+
             
             <div className="grid grid-cols-2 gap-4 mt-auto relative z-10">
               <div className="bg-slate-50/80 dark:bg-white/5 p-4 rounded-2xl border border-slate-100/50 dark:border-white/5 transition-colors group-hover:bg-white dark:group-hover:bg-masculine/10">
