@@ -71,6 +71,10 @@ class User(Base):
     reset_token = Column(String, nullable=True, index=True)
     reset_token_expires = Column(DateTime, nullable=True)
 
+    # 🛡️ GDPR Fix: Relationships for automated cleanup
+    folders = relationship("Folder", backref="user", cascade="all, delete-orphan", passive_deletes=True)
+    words = relationship("Word", backref="user", cascade="all, delete-orphan", passive_deletes=True)
+
 
 class Folder(Base):
     __tablename__ = "folders"
@@ -79,6 +83,10 @@ class Folder(Base):
     name = Column(String)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     words = relationship("Word", secondary=word_folder, back_populates="folders")
+
+    # 🛡️ GDPR Fix: Cleanup associations
+    review_states = relationship("ReviewState", backref="folder", cascade="all, delete-orphan", passive_deletes=True)
+    review_logs = relationship("ReviewLog", backref="folder", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Word(Base):
@@ -97,8 +105,12 @@ class Word(Base):
     praeteritum = Column(String, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-    translations = relationship("Translation", back_populates="word", cascade="all, delete-orphan")
+    translations = relationship(
+        "Translation", back_populates="word", cascade="all, delete-orphan", passive_deletes=True
+    )
     folders = relationship("Folder", secondary=word_folder, back_populates="words")
+    review_states = relationship("ReviewState", backref="word", cascade="all, delete-orphan", passive_deletes=True)
+    review_logs = relationship("ReviewLog", backref="word", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Translation(Base):

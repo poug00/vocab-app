@@ -10,11 +10,12 @@ from app.core.config import settings
 from app.core.security import (
     create_access_token,
     create_refresh_token,
+    get_current_user,
     get_password_hash,
     verify_password,
 )
 from app.db.database import get_db
-from app.models.domain import User
+from app.models.domain import Folder, User
 from app.schemas.user import (
     ForgotPasswordRequest,
     ResetPasswordRequest,
@@ -121,3 +122,44 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
     db.commit()
 
     return {"status": "ok", "message": "Password updated successfully."}
+
+
+@router.get("/me/export")
+def export_user_data(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """GDPR: Right to Portability. Exports all user data in JSON format."""
+    folders = db.query(Folder).filter(Folder.user_id == current_user.id).all()
+
+    # This is a simplified export. In a real production app,
+    # we would use a more comprehensive serialization logic.
+    data = {
+        "user": {
+            "email": current_user.email,
+            "created_at": current_user.created_at.isoformat(),
+        },
+        "folders": [
+            {
+                "name": f.name,
+                "created_at": f.created_at.isoformat(),
+                "words": [
+                    {
+                        "german": w.german,
+                        "article": w.article,
+                        "translations": [t.translation for t in w.translations],
+                        "example": w.example,
+                    }
+                    for w in f.words
+                ],
+            }
+            for f in folders
+        ],
+    }
+    return data
+
+
+@router.delete("/me")
+def delete_user_account(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """GDPR: Right to Erasure. Deletes the user and all associated data."""
+    # Cascades handle word/folder deletion as set up in domain.py
+    db.delete(current_user)
+    db.commit()
+    return {"status": "ok", "message": "Account and all associated data have been deleted."}
