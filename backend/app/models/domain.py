@@ -1,20 +1,34 @@
 import uuid
-from datetime import datetime, timedelta, timezone
-from sqlalchemy import Column, String, Integer, Boolean, ForeignKey, DateTime, Table, TypeDecorator, CHAR
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    CHAR,
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    TypeDecorator,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+
 from app.db.database import Base
+
 
 # 🛡️ RESILIENCE FIX: Cross-platform GUID type for SQLite & Postgres
 class GUID(TypeDecorator):
     """Platform-independent GUID type.
     Uses PostgreSQL's UUID type, otherwise uses CHAR(32), storing as string without hyphens.
     """
+
     impl = CHAR
     cache_ok = True
 
     def load_dialect_impl(self, dialect):
-        if dialect.name == 'postgresql':
+        if dialect.name == "postgresql":
             return dialect.type_descriptor(UUID(as_uuid=True))
         else:
             return dialect.type_descriptor(CHAR(36))
@@ -22,7 +36,7 @@ class GUID(TypeDecorator):
     def process_bind_param(self, value, dialect):
         if value is None:
             return value
-        elif dialect.name == 'postgresql':
+        elif dialect.name == "postgresql":
             return str(value)
         else:
             if not isinstance(value, uuid.UUID):
@@ -38,12 +52,14 @@ class GUID(TypeDecorator):
                 value = uuid.UUID(value)
             return value
 
+
 word_folder = Table(
-    'word_folder',
+    "word_folder",
     Base.metadata,
-    Column('word_id', Integer, ForeignKey('words.id', ondelete="CASCADE"), primary_key=True),
-    Column('folder_id', Integer, ForeignKey('folders.id', ondelete="CASCADE"), primary_key=True)
+    Column("word_id", Integer, ForeignKey("words.id", ondelete="CASCADE"), primary_key=True),
+    Column("folder_id", Integer, ForeignKey("folders.id", ondelete="CASCADE"), primary_key=True),
 )
+
 
 class User(Base):
     __tablename__ = "users"
@@ -51,9 +67,10 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     password_hash = Column(String)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    
+
     reset_token = Column(String, nullable=True, index=True)
     reset_token_expires = Column(DateTime, nullable=True)
+
 
 class Folder(Base):
     __tablename__ = "folders"
@@ -62,6 +79,7 @@ class Folder(Base):
     name = Column(String)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     words = relationship("Word", secondary=word_folder, back_populates="folders")
+
 
 class Word(Base):
     __tablename__ = "words"
@@ -78,9 +96,10 @@ class Word(Base):
     perfekt = Column(String, nullable=True)
     praeteritum = Column(String, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    
+
     translations = relationship("Translation", back_populates="word", cascade="all, delete-orphan")
     folders = relationship("Folder", secondary=word_folder, back_populates="words")
+
 
 class Translation(Base):
     __tablename__ = "translations"
@@ -88,6 +107,7 @@ class Translation(Base):
     word_id = Column(Integer, ForeignKey("words.id", ondelete="CASCADE"), index=True)
     translation = Column(String, index=True)
     word = relationship("Word", back_populates="translations")
+
 
 class ReviewState(Base):
     __tablename__ = "review_states"
@@ -97,6 +117,7 @@ class ReviewState(Base):
     review_count = Column(Integer, default=0)
     last_reviewed = Column(DateTime, nullable=True, index=True)
     next_review = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
 
 class ReviewLog(Base):
     __tablename__ = "review_logs"

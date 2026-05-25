@@ -27,37 +27,37 @@ export const FolderStats = ({ wordCount, learnedCount, dueCount }: FolderStatsPr
   const learnedPercentage = Math.round((learnedCount / (wordCount || 1)) * 100);
 
   const stats = [
-    { 
-      label: 'Gesamt', 
+    {
+      label: 'Gesamt',
       value: wordCount,
       suffix: 'Wörter',
-      icon: GraduationCap, 
-      bgColor: 'bg-masculine/10', 
+      icon: GraduationCap,
+      bgColor: 'bg-masculine/10',
       textColor: 'text-masculine',
       gradient: 'from-masculine/5 to-transparent'
     },
-    { 
-      label: 'Gelernt', 
+    {
+      label: 'Gelernt',
       value: learnedPercentage,
       suffix: '%',
-      icon: BarChart3, 
-      bgColor: 'bg-neuter/10', 
+      icon: BarChart3,
+      bgColor: 'bg-neuter/10',
       textColor: 'text-neuter',
       gradient: 'from-neuter/5 to-transparent'
     },
-    { 
-      label: 'Fällig', 
+    {
+      label: 'Fällig',
       value: dueCount,
       suffix: 'Heute',
-      icon: Clock, 
-      bgColor: dueCount > 0 ? 'bg-accent/10' : 'bg-surface/10', 
+      icon: Clock,
+      bgColor: dueCount > 0 ? 'bg-accent/10' : 'bg-surface/10',
       textColor: dueCount > 0 ? 'text-accent' : 'text-slate-400',
       gradient: dueCount > 0 ? 'from-accent/5 to-transparent' : 'from-slate-500/5 to-transparent'
     },
   ];
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}

@@ -25,7 +25,7 @@ export const ImportWordsModal = ({ folderId, isOpen, onClose, onSuccess }: Impor
       if (!Array.isArray(data)) {
         throw new Error('Import-Daten müssen ein Array von Wörtern sein.');
       }
-      
+
       // If it's the export format we generated, it has a "words" key
       const wordsToImport = (data as any).words || data;
 
@@ -66,7 +66,7 @@ export const ImportWordsModal = ({ folderId, isOpen, onClose, onSuccess }: Impor
 
               <div className="space-y-6">
                 <p className="text-slate-500 text-sm font-medium">Füge deine Vokabeln im JSON-Format ein. Du kannst den Export eines anderen Ordners verwenden.</p>
-                
+
                 <div className="relative group">
                    <div className="absolute top-4 left-4 text-slate-300 group-focus-within:text-indigo-500 transition-colors">
                       <FileJson className="w-5 h-5" />
@@ -81,9 +81,9 @@ export const ImportWordsModal = ({ folderId, isOpen, onClose, onSuccess }: Impor
 
                 <div className="flex gap-4 pt-4">
                   <Button variant="ghost" onClick={onClose} className="flex-1">Abbrechen</Button>
-                  <Button 
-                    variant="primary" 
-                    onClick={handleImport} 
+                  <Button
+                    variant="primary"
+                    onClick={handleImport}
                     isLoading={isLoading}
                     disabled={!importData.trim()}
                     className="flex-[2] py-4 rounded-2xl shadow-xl shadow-indigo-100 dark:shadow-none"

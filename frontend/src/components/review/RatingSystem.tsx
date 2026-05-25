@@ -18,7 +18,7 @@ export const RatingSystem = ({ onRate, isVisible }: RatingSystemProps) => {
     <div className="h-[160px] w-full flex items-center justify-center">
       <AnimatePresence mode="wait">
         {isVisible && (
-          <motion.div 
+          <motion.div
             initial={{ y: 50, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.9 }}
@@ -39,7 +39,7 @@ export const RatingSystem = ({ onRate, isVisible }: RatingSystemProps) => {
               >
                 <span className="text-xl sm:text-2xl mb-1">{score.value}</span>
                 <span className="text-[8px] sm:text-[10px] uppercase tracking-widest text-slate-900/60">{score.label}</span>
-                
+
                 {/* Glow Effect */}
                 <div className={`absolute inset-0 rounded-[28px] opacity-0 group-hover:opacity-100 transition-opacity blur-xl -z-10 ${score.color}`} />
               </motion.button>

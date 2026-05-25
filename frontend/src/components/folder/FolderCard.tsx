@@ -58,21 +58,21 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
         >
           <Card className="relative overflow-hidden h-full flex flex-col p-8 border-2 border-transparent group-hover:border-masculine/10 transition-all shadow-lg bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-800/50">
             <div className="absolute -top-12 -right-12 w-32 h-32 bg-masculine/10 rounded-full blur-3xl group-hover:bg-masculine/20 transition-colors" />
-            
+
             <div className="flex justify-between items-start mb-8 relative z-10">
               <div className="flex gap-2">
                 <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5 group-hover:text-masculine transition-colors">
                   <Book className="w-5 h-5" />
                 </div>
                 <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button 
+                  <button
                     onClick={handleRenameTrigger}
                     className="p-3 text-slate-400 hover:text-masculine transition-colors"
                     title="Umbenennen"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
-                  <button 
+                  <button
                     onClick={handleDeleteTrigger}
                     className="p-3 text-slate-400 hover:text-feminine transition-colors"
                     title="Löschen"
@@ -90,14 +90,14 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
                 </span>
               </div>
             </div>
-            
+
             <div className="h-[64px] mb-8 overflow-hidden">
               <h2 className="text-2xl font-black text-slate-900 group-hover:text-masculine transition-colors dark:text-white dark:group-hover:text-masculine line-clamp-2 leading-tight">
                 {folder.name}
               </h2>
             </div>
 
-            
+
             <div className="grid grid-cols-2 gap-4 mt-auto relative z-10">
               <div className="bg-slate-50/80 dark:bg-white/5 p-4 rounded-2xl border border-slate-100/50 dark:border-white/5 transition-colors group-hover:bg-white dark:group-hover:bg-masculine/10">
                 <div className="flex items-center gap-2 mb-2 text-slate-400 group-hover:text-masculine transition-colors">
@@ -108,8 +108,8 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
               </div>
 
               <div className={`p-4 rounded-2xl border transition-all ${
-                hasDueItems 
-                  ? 'bg-accent/10 border-accent/20' 
+                hasDueItems
+                  ? 'bg-accent/10 border-accent/20'
                   : 'bg-slate-50/80 border-slate-100/50 dark:bg-white/5 dark:border-white/5 group-hover:bg-white dark:group-hover:bg-slate-700/50'
               }`}>
                 <div className={`flex items-center gap-2 mb-2 ${hasDueItems ? 'text-accent' : 'text-slate-400'}`}>
@@ -129,8 +129,8 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
                   Details <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
-              <ProgressBar 
-                value={learnedPercentage} 
+              <ProgressBar
+                value={learnedPercentage}
                 color={learnedPercentage === 100 ? 'bg-neuter' : 'bg-masculine'}
                 showGlow={learnedPercentage === 100}
               />
@@ -139,7 +139,7 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
         </motion.div>
       </Link>
 
-      <Dialog 
+      <Dialog
         isOpen={showRenameModal}
         onClose={() => setShowRenameModal(false)}
         title="Sammlung umbenennen"
@@ -159,7 +159,7 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
         </div>
       </Dialog>
 
-      <Dialog 
+      <Dialog
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         title="Ordner löschen?"

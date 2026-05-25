@@ -61,7 +61,7 @@ export default function DashboardPage() {
       {/* Logout Overlay */}
       <AnimatePresence>
         {isLoggingOut && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -84,7 +84,7 @@ export default function DashboardPage() {
         )}
       </AnimatePresence>
 
-      <motion.div 
+      <motion.div
         initial="hidden"
         animate="visible"
         variants={containerVariants}
@@ -92,7 +92,7 @@ export default function DashboardPage() {
       >
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bg-white/5 dark:bg-slate-900/50 backdrop-blur-xl p-6 rounded-[32px] border border-white/5 shadow-2xl">
           <div className="flex items-center gap-5">
-            <motion.div 
+            <motion.div
               whileHover={{ scale: 1.05, rotate: 5 }}
               className="bg-masculine p-4 rounded-[24px] text-white shadow-xl shadow-masculine/20"
             >
@@ -108,15 +108,15 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          
+
           <div className="flex gap-4 w-full md:w-auto">
             <div className="flex bg-slate-100 dark:bg-white/5 p-1.5 rounded-2xl border border-white/5">
               <button
                 onClick={() => setActiveTab('folders')}
                 className={cn(
                   "px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                  activeTab === 'folders' 
-                    ? "bg-white dark:bg-slate-800 text-masculine shadow-xl shadow-masculine/5" 
+                  activeTab === 'folders'
+                    ? "bg-white dark:bg-slate-800 text-masculine shadow-xl shadow-masculine/5"
                     : "text-slate-400 hover:text-slate-600"
                 )}
               >
@@ -127,8 +127,8 @@ export default function DashboardPage() {
                 onClick={() => setActiveTab('stats')}
                 className={cn(
                   "px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
-                  activeTab === 'stats' 
-                    ? "bg-white dark:bg-slate-800 text-masculine shadow-xl shadow-masculine/5" 
+                  activeTab === 'stats'
+                    ? "bg-white dark:bg-slate-800 text-masculine shadow-xl shadow-masculine/5"
                     : "text-slate-400 hover:text-slate-600"
                 )}
               >
@@ -136,7 +136,7 @@ export default function DashboardPage() {
                 Statistik
               </button>
             </div>
-            <Button 
+            <Button
               onClick={logout}
               variant="ghost"
               size="lg"
@@ -163,13 +163,13 @@ export default function DashboardPage() {
                     Vokabel-Ordner
                     <span className="bg-masculine/10 text-masculine text-[10px] px-3 py-1 rounded-full">{folderList.length}</span>
                   </h2>
-                  <Button 
+                  <Button
                     onClick={() => setShowModal(true)}
                     variant="primary"
                     size="lg"
                     className="group rounded-2xl bg-masculine shadow-masculine/20"
                   >
-                    <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" /> 
+                    <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
                     <span>Neuer Ordner</span>
                   </Button>
                 </div>
@@ -181,16 +181,16 @@ export default function DashboardPage() {
                       variants={itemVariants}
                       layout
                     >
-                      <FolderCard 
-                        folder={folder} 
+                      <FolderCard
+                        folder={folder}
                         onDelete={() => deleteFolder.mutate(folder.id)}
                         onRename={(newName) => updateFolder.mutate({ id: folder.id, name: newName })}
                       />
                     </motion.div>
                   ))}
-                  
+
                   {folderList.length === 0 && !isLoading && (
-                    <motion.div 
+                    <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       className="col-span-full py-32 text-center bg-white/5 rounded-[64px] border-4 border-dashed border-white/5"
@@ -225,7 +225,7 @@ export default function DashboardPage() {
           </AnimatePresence>
         </div>
 
-        <CreateFolderModal 
+        <CreateFolderModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
           onConfirm={handleCreateFolder}

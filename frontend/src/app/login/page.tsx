@@ -39,7 +39,7 @@ export default function LoginPage() {
         const formData = new URLSearchParams();
         formData.append('username', email);
         formData.append('password', password);
-        
+
         const res = await api.post('/auth/login', formData);
         login(res.data.access_token, res.data.refresh_token);
       } else {
@@ -78,11 +78,11 @@ export default function LoginPage() {
           <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-10 text-center tracking-tight">
             {isLogin ? 'Willkommen zurück!' : 'Konto erstellen'}
           </h2>
-          
+
           {error && (
             <div className={`p-6 rounded-[24px] mb-8 text-sm font-bold border flex flex-col items-center text-center gap-3 animate-in fade-in slide-in-from-top-4 ${
-              error.includes('erfolgreich') 
-                ? 'bg-neuter/10 text-neuter border-neuter/20' 
+              error.includes('erfolgreich')
+                ? 'bg-neuter/10 text-neuter border-neuter/20'
                 : 'bg-feminine/10 text-feminine border-feminine/20'
             }`}>
               <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
@@ -118,7 +118,7 @@ export default function LoginPage() {
               <div className="flex justify-between items-center mb-2 px-1">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Passwort</label>
                 {isLogin && (
-                  <button 
+                  <button
                     type="button"
                     onClick={() => {
                       setForgotSuccess(false);
@@ -155,7 +155,7 @@ export default function LoginPage() {
               size="xl"
               className="w-full shadow-2xl shadow-masculine/20 bg-masculine hover:bg-masculine/90 py-6 rounded-[24px]"
             >
-              <span className="text-lg">{isLogin ? 'Einloggen' : 'Registrieren'}</span> 
+              <span className="text-lg">{isLogin ? 'Einloggen' : 'Registrieren'}</span>
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </form>
@@ -163,7 +163,7 @@ export default function LoginPage() {
           <div className="text-center mt-10">
             <p className="text-slate-400 font-bold text-sm tracking-tight">
               {isLogin ? "Noch kein Konto? " : "Bereits registriert? "}
-              <button 
+              <button
                 onClick={() => { setIsLogin(!isLogin); setError(''); }}
                 className="text-masculine font-black hover:underline underline-offset-4 ml-1"
               >
@@ -178,7 +178,7 @@ export default function LoginPage() {
         isOpen={showForgotDialog}
         onClose={() => setShowForgotDialog(false)}
         title={forgotSuccess ? "Email gesendet" : "Passwort vergessen?"}
-        description={forgotSuccess 
+        description={forgotSuccess
           ? "Falls ein Konto mit dieser Email existiert, haben wir einen Reset-Link gesendet. (Checke im MVP die Backend-Konsole)"
           : "Kein Problem! Gib deine Email ein und wir senden dir einen Link zum Zurücksetzen."
         }

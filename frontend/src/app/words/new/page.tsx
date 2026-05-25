@@ -21,7 +21,7 @@ function NewWordForm() {
   const [example, setExample] = useState('');
   const [note, setNote] = useState('');
   const [translations, setTranslations] = useState(['']);
-  
+
   const [isSeparable, setIsSeparable] = useState(false);
   const [isReflexive, setIsReflexive] = useState(false);
   const [perfekt, setPerfekt] = useState('');
@@ -86,7 +86,7 @@ function NewWordForm() {
           </div>
           Zurück zum Ordner
         </Link>
-        
+
         <Card className="p-8 sm:p-16 border-none shadow-2xl bg-white dark:bg-slate-900 rounded-[48px]">
           <header className="flex items-center gap-6 mb-16">
              <div className="bg-masculine p-5 rounded-[24px] text-white shadow-xl shadow-masculine/20">
@@ -97,7 +97,7 @@ function NewWordForm() {
                 <p className="text-slate-500 font-black uppercase text-[10px] tracking-widest mt-1 opacity-60">Vokabular hinzufügen</p>
              </div>
           </header>
-          
+
           <form onSubmit={handleSubmit} className="space-y-16">
             <div className="space-y-8">
               <label className={labelClasses}>Wortart wählen</label>
@@ -109,8 +109,8 @@ function NewWordForm() {
                     onClick={() => setPartOfSpeech(type.id)}
                     className={cn(
                       "flex flex-col items-center gap-4 p-6 rounded-[32px] transition-all border-2",
-                      partOfSpeech === type.id 
-                        ? "bg-masculine border-masculine text-white shadow-xl shadow-masculine/20 scale-105" 
+                      partOfSpeech === type.id
+                        ? "bg-masculine border-masculine text-white shadow-xl shadow-masculine/20 scale-105"
                         : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-500 hover:bg-white dark:hover:bg-white/10"
                     )}
                   >
@@ -135,7 +135,7 @@ function NewWordForm() {
                     className={inputClasses}
                   />
                 </div>
-                
+
                 <AnimatePresence mode="wait">
                   {partOfSpeech === 'noun' && (
                     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
@@ -148,8 +148,8 @@ function NewWordForm() {
                             onClick={() => setArticle(art)}
                             className={cn(
                               "py-4 rounded-2xl font-black uppercase tracking-widest text-sm transition-all border-2",
-                              article === art 
-                                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white shadow-lg" 
+                              article === art
+                                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white shadow-lg"
                                 : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-400"
                             )}
                           >

@@ -16,7 +16,7 @@ export function useAuth() {
 
   const logout = useCallback(async () => {
     setIsLoggingOut(true);
-    
+
     // Snappier transition delay
     await new Promise(resolve => setTimeout(resolve, 600));
 

@@ -14,7 +14,7 @@ export const ViewWordModal = ({ word, isOpen, onClose }: ViewWordModalProps) => 
   if (!word) return null;
 
   const labelClasses = "block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1";
-  
+
   const getArticleBadgeVariant = (article: string) => {
     switch (article?.toLowerCase()) {
       case 'der': return 'blue';
@@ -29,10 +29,10 @@ export const ViewWordModal = ({ word, isOpen, onClose }: ViewWordModalProps) => 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9, y: 40 }} 
-            animate={{ opacity: 1, scale: 1, y: 0 }} 
-            exit={{ opacity: 0, scale: 0.9, y: 40 }} 
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 40 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 40 }}
             className="relative bg-white dark:bg-slate-900 rounded-[48px] w-full max-w-xl shadow-2xl border border-white/5 overflow-hidden flex flex-col"
           >
             <div className="p-8 sm:p-12 overflow-y-auto">
@@ -102,9 +102,9 @@ export const ViewWordModal = ({ word, isOpen, onClose }: ViewWordModalProps) => 
                 )}
               </div>
             </div>
-            
+
             <div className="p-8 bg-slate-50 dark:bg-white/5 border-t border-slate-100 dark:border-white/5 flex justify-end">
-               <button 
+               <button
                 onClick={onClose}
                 className="px-8 py-3 rounded-2xl font-black uppercase text-xs tracking-widest bg-masculine text-white shadow-xl shadow-masculine/20 hover:scale-105 active:scale-95 transition-all"
                >

@@ -15,7 +15,7 @@ export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
         <Home className="w-3.5 h-3.5" />
         <span>Home</span>
       </Link>
-      
+
       {items.map((item, index) => (
         <div key={index} className="flex items-center gap-2">
           <ChevronRight className="w-3 h-3 text-slate-300" />

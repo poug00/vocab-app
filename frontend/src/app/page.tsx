@@ -8,9 +8,9 @@ export default function Home() {
     <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 overflow-hidden bg-[#020617]">
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-masculine/10 rounded-full blur-[120px] -z-10" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-feminine/5 rounded-full blur-[120px] -z-10" />
-      
+
       <main className="mx-auto max-w-5xl text-center">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="mb-12 flex justify-center"
@@ -20,8 +20,8 @@ export default function Home() {
             Spaced Repetition Redefined
           </div>
         </motion.div>
-        
-        <motion.h1 
+
+        <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-6xl font-black tracking-tight text-white sm:text-8xl lg:text-[10rem] leading-[1.1] mb-8"
@@ -29,16 +29,16 @@ export default function Home() {
           Lerne <span className="text-masculine">Wörter</span>,<br />
           keine <span className="text-feminine italic font-serif font-normal">Listen</span>.
         </motion.h1>
-        
-        <motion.p 
+
+        <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="mt-12 mx-auto max-w-2xl text-xl leading-relaxed text-slate-400 font-medium"
         >
           Organisiere deinen deutschen Wortschatz mit Stil. Meistere <span className="text-masculine font-black">der</span>, <span className="text-feminine font-black">die</span>, <span className="text-neuter font-black">das</span> und komplexe Verben.
         </motion.p>
-        
-        <motion.div 
+
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-8"

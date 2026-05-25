@@ -12,13 +12,13 @@ import { Button } from '@/components/ui/Button';
 
 export default function ReviewPage({ params }: { params: Promise<{ folderId: string }> }) {
   const { folderId } = use(params);
-  const { 
-    word, 
-    isLoading, 
-    isFlipped, 
-    setIsFlipped, 
-    sessionCount, 
-    handleRate, 
+  const {
+    word,
+    isLoading,
+    isFlipped,
+    setIsFlipped,
+    sessionCount,
+    handleRate,
     isRating,
     setForceReview
   } = useReview(folderId);
@@ -48,18 +48,18 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
         </div>
         <h2 className="text-3xl font-black mb-4 text-white">Gut gemacht!</h2>
         <p className="text-slate-400 mb-10 leading-relaxed font-medium">Dieser Ordner ist für heute leer. Komm morgen wieder!</p>
-        
+
         <div className="flex flex-col gap-4">
-          <Button 
-            variant="secondary" 
-            size="xl" 
+          <Button
+            variant="secondary"
+            size="xl"
             className="w-full bg-white/10 border-white/20 hover:bg-white/20 text-white font-black"
             onClick={() => setForceReview(true)}
           >
             Trotzdem üben <span className="ml-2 text-[10px] text-white/40">(P)</span>
           </Button>
 
-          
+
           <Link href="/dashboard" className="block">
             <Button variant="primary" size="xl" className="w-full bg-masculine">
               Dashboard
@@ -79,11 +79,11 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
           <ChevronLeft className="w-5 h-5" />
         </Link>
         <div className="flex-1 px-6">
-          <ProgressBar 
-            value={Math.min(sessionCount * 10, 100)} 
-            color="bg-masculine" 
-            showGlow 
-            className="bg-slate-900 h-1.5" 
+          <ProgressBar
+            value={Math.min(sessionCount * 10, 100)}
+            color="bg-masculine"
+            showGlow
+            className="bg-slate-900 h-1.5"
           />
         </div>
         <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest tabular-nums">
@@ -93,20 +93,20 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
 
       {/* Card Container - Flex grow to fill space, but capped */}
       <div className="flex-1 w-full flex items-center justify-center max-h-[460px] mb-4">
-        <Flashcard 
-          word={word} 
-          isFlipped={isFlipped} 
-          onFlip={() => setIsFlipped(true)} 
+        <Flashcard
+          word={word}
+          isFlipped={isFlipped}
+          onFlip={() => setIsFlipped(true)}
         />
       </div>
 
       {/* Rating Buttons / Bottom Section - Lower height */}
       <div className="w-full flex flex-col items-center justify-center h-[160px]">
-        <RatingSystem 
-          onRate={handleRate} 
-          isVisible={isFlipped && !isRating} 
+        <RatingSystem
+          onRate={handleRate}
+          isVisible={isFlipped && !isRating}
         />
-        
+
         {isRating && (
           <div className="flex items-center gap-3 text-masculine font-black uppercase tracking-widest text-[10px]">
             <RotateCw className="w-3.5 h-3.5 animate-spin" /> Speichern...
@@ -115,7 +115,7 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
 
         <AnimatePresence mode="wait">
           {!isRating && (
-            <motion.p 
+            <motion.p
               key={isFlipped ? 'rate' : 'flip'}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

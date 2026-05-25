@@ -88,7 +88,7 @@ export const Dialog = ({
                     {description}
                   </p>
                 )}
-                
+
                 {children}
 
                 <div className="flex gap-4 w-full mt-8">
@@ -110,7 +110,7 @@ export const Dialog = ({
                 </div>
               </div>
             </div>
-            
+
             <button
               onClick={onClose}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-50 dark:hover:bg-white/5 transition-colors text-slate-400"
@@ -127,4 +127,3 @@ export const Dialog = ({
 
   return createPortal(modalContent, document.body);
 };
-

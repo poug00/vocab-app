@@ -18,7 +18,7 @@ export const StatsTab = () => {
 
   const fullStats = useMemo(() => {
     if (!statsRaw) return [];
-    
+
     // Generate last 7 days including today
     const days = [];
     for (let i = 6; i >= 0; i--) {
@@ -26,7 +26,7 @@ export const StatsTab = () => {
       d.setHours(0,0,0,0);
       d.setDate(d.getDate() - i);
       const dateStr = d.toISOString().split('T')[0];
-      
+
       const found = statsRaw.find((s: any) => s.date === dateStr);
       days.push({
         date: dateStr,
@@ -56,7 +56,7 @@ export const StatsTab = () => {
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Total Reviews</p>
           <p className="text-4xl font-black text-slate-900 dark:text-white tabular-nums">{totalReviews}</p>
         </Card>
-        
+
         <Card className="p-8 border-none shadow-neuter/10 bg-gradient-to-br from-neuter/5 to-transparent">
           <Target className="w-8 h-8 text-neuter mb-4" />
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Daily Avg</p>
@@ -92,7 +92,7 @@ export const StatsTab = () => {
             <div key={i} className="flex-1 flex flex-col items-center gap-4 group relative">
               <div className="relative w-full flex flex-col items-center min-h-[4px]">
                 <AnimatePresence>
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     whileHover={{ opacity: 1, y: 0 }}
                     className="absolute -top-12 bg-slate-900 text-white text-[10px] font-black px-4 py-2 rounded-xl shadow-2xl pointer-events-none z-50 whitespace-nowrap"
@@ -100,7 +100,7 @@ export const StatsTab = () => {
                     {day.count} Wörter
                   </motion.div>
                 </AnimatePresence>
-                
+
                 <motion.div
                   initial={{ height: 0 }}
                   animate={{ height: `${(day.count / maxCount) * 100}%` }}

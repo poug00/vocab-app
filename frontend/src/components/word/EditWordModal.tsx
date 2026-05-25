@@ -22,7 +22,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
   const [example, setExample] = useState(word?.example || '');
   const [note, setNote] = useState(word?.note || '');
   const [translations, setTranslations] = useState<string[]>(word?.translations?.map((t: any) => t.translation) || ['']);
-  
+
   const [isSeparable, setIsSeparable] = useState(word?.is_separable || false);
   const [isReflexive, setIsReflexive] = useState(word?.is_reflexive || false);
   const [perfekt, setPerfekt] = useState(word?.perfekt || '');
@@ -105,10 +105,10 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
         {isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 40 }} 
-              animate={{ opacity: 1, scale: 1, y: 0 }} 
-              exit={{ opacity: 0, scale: 0.9, y: 40 }} 
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 40 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 40 }}
               className="relative bg-white dark:bg-slate-900 rounded-[48px] w-full max-w-2xl shadow-2xl border border-white/5 max-h-[90vh] flex flex-col"
             >
               <div className="p-8 sm:p-12 overflow-y-auto">
@@ -134,8 +134,8 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                           onClick={() => setPartOfSpeech(type.id)}
                           className={cn(
                             "flex flex-col items-center gap-2 p-4 rounded-2xl transition-all border-2",
-                            partOfSpeech === type.id 
-                              ? "bg-masculine border-masculine text-white shadow-lg scale-105" 
+                            partOfSpeech === type.id
+                              ? "bg-masculine border-masculine text-white shadow-lg scale-105"
                               : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-500 hover:bg-white dark:hover:bg-white/10"
                           )}
                         >
@@ -151,7 +151,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                       <label className={labelClasses}>Deutsch</label>
                       <input type="text" required value={german} onChange={(e) => setGerman(e.target.value)} className={inputClasses} />
                     </div>
-                    
+
                     {partOfSpeech === 'noun' && (
                       <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
                         <label className={labelClasses}>Artikel</label>
@@ -163,8 +163,8 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
                               onClick={() => setArticle(art)}
                               className={cn(
                                 "py-3 rounded-xl font-black uppercase text-xs transition-all border-2",
-                                article === art 
-                                  ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white" 
+                                article === art
+                                  ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white"
                                   : "bg-slate-50 dark:bg-white/5 border-transparent text-slate-400"
                               )}
                             >
@@ -205,21 +205,21 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
 
                     <div>
                       <label className={labelClasses}>Beispielsatz</label>
-                      <textarea 
-                        value={example} 
-                        onChange={(e) => setExample(e.target.value)} 
-                        className={cn(inputClasses, "resize-none h-24")} 
+                      <textarea
+                        value={example}
+                        onChange={(e) => setExample(e.target.value)}
+                        className={cn(inputClasses, "resize-none h-24")}
                         placeholder="Wie wird das Wort im Satz verwendet?"
                       />
                     </div>
 
                     <div>
                       <label className={labelClasses}>Notiz</label>
-                      <input 
-                        type="text" 
-                        value={note} 
-                        onChange={(e) => setNote(e.target.value)} 
-                        className={inputClasses} 
+                      <input
+                        type="text"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        className={inputClasses}
                         placeholder="Zusätzliche Infos..."
                       />
                     </div>
@@ -236,7 +236,7 @@ export const EditWordModal = ({ word, isOpen, onClose, onSuccess }: EditWordModa
         )}
       </AnimatePresence>
 
-      <Dialog 
+      <Dialog
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteDeleteConfirm(false)}
         title="Wort löschen?"

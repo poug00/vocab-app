@@ -91,7 +91,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
     <div className="min-h-screen p-4 sm:p-8 selection:bg-masculine selection:text-white pb-32">
       <div className="max-w-6xl mx-auto">
         <Breadcrumbs items={[{ label: folder.name }]} />
-        
+
         <header className="flex flex-col gap-10 mb-16">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 bg-white/5 dark:bg-slate-900/50 backdrop-blur-xl p-8 sm:p-12 rounded-[48px] border border-white/5 shadow-2xl">
             <div className="space-y-6">
@@ -119,39 +119,39 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
                 </div>
               </div>
             </div>
-            
+
             <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-              <Button 
-                variant="primary" 
-                size="xl" 
+              <Button
+                variant="primary"
+                size="xl"
                 className="flex-1 lg:flex-none shadow-2xl shadow-masculine/20 bg-masculine py-6 px-10 rounded-[28px]"
                 onClick={() => window.location.href = `/review/${folderId}`}
               >
-                <Play className="w-6 h-6 fill-current" /> 
+                <Play className="w-6 h-6 fill-current" />
                 <span className="text-lg">Review starten</span>
               </Button>
               <div className="flex gap-4">
-                <Button 
-                  variant="outline" 
-                  size="xl" 
+                <Button
+                  variant="outline"
+                  size="xl"
                   className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
                   title="Wort hinzufügen"
                 >
-                  <Plus className="w-6 h-6" /> 
+                  <Plus className="w-6 h-6" />
                 </Button>
-                <Button 
-                  variant="outline" 
-                  size="xl" 
+                <Button
+                  variant="outline"
+                  size="xl"
                   className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={() => setIsImportModalOpen(true)}
                   title="Wörter importieren"
                 >
                   <Upload className="w-6 h-6" />
                 </Button>
-                <Button 
-                  variant="outline" 
-                  size="xl" 
+                <Button
+                  variant="outline"
+                  size="xl"
                   className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
                   onClick={handleExport}
                   title="Ordner exportieren"
@@ -164,26 +164,26 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
         </header>
 
         <section className="space-y-16">
-          <FolderStats 
-            wordCount={folder.words.length} 
-            learnedCount={folder.learned_count} 
-            dueCount={folder.due_count} 
+          <FolderStats
+            wordCount={folder.words.length}
+            learnedCount={folder.learned_count}
+            dueCount={folder.due_count}
           />
-          
+
           <div className="bg-white/5 dark:bg-slate-900/30 rounded-[48px] p-2 border border-white/5 shadow-inner">
             <WordTable words={folder.words} folderId={folderId} onSuccess={refetch} />
           </div>
         </section>
       </div>
 
-      <ImportWordsModal 
+      <ImportWordsModal
         folderId={folderId}
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={refetch}
       />
 
-      <Dialog 
+      <Dialog
         isOpen={showRenameModal}
         onClose={() => setShowRenameModal(false)}
         title="Sammlung umbenennen"
@@ -204,7 +204,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
         </div>
       </Dialog>
 
-      <Dialog 
+      <Dialog
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         title="Sammlung löschen?"

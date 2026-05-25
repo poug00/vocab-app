@@ -41,8 +41,8 @@ export const CreateFolderModal = ({ isOpen, onClose, onConfirm, isLoading }: Cre
             {/* Header with Background Accent */}
             <div className="bg-slate-50 dark:bg-white/5 px-10 py-10 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-masculine/10 rounded-full -mr-16 -mt-16 blur-3xl" />
-              
-              <button 
+
+              <button
                 onClick={onClose}
                 className="absolute top-6 right-6 p-2 rounded-full hover:bg-white dark:hover:bg-slate-800 transition-colors text-slate-400"
               >
@@ -76,17 +76,17 @@ export const CreateFolderModal = ({ isOpen, onClose, onConfirm, isLoading }: Cre
               </div>
 
               <div className="flex gap-4 pt-4">
-                <Button 
+                <Button
                   type="button"
-                  variant="ghost" 
-                  onClick={onClose} 
+                  variant="ghost"
+                  onClick={onClose}
                   className="flex-1 py-4 text-slate-400 hover:text-slate-600"
                 >
                   Abbrechen
                 </Button>
-                <Button 
+                <Button
                   type="submit"
-                  variant="primary" 
+                  variant="primary"
                   isLoading={isLoading}
                   disabled={!name.trim()}
                   className="flex-[2] py-4 rounded-[20px] shadow-xl shadow-masculine/20 bg-masculine"

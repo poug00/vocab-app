@@ -35,7 +35,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   const filteredWords = useMemo(() => {
-    return words.filter(word => 
+    return words.filter(word =>
       word.german.toLowerCase().includes(searchTerm.toLowerCase()) ||
       word.translations.some(t => t.translation.toLowerCase().includes(searchTerm.toLowerCase()))
     );
@@ -65,10 +65,10 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
             </div>
           </div>
           {folderId && (
-            <Button 
-              variant="primary" 
-              size="md" 
-              onClick={() => window.location.href = `/words/new?folderId=${folderId}`} 
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
               className="rounded-xl px-6 bg-masculine"
             >
               <Plus className="w-4 h-4 mr-2" /> Wort hinzufügen
@@ -88,7 +88,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
             className="w-full bg-slate-50 dark:bg-white/5 border-2 border-slate-100 dark:border-white/5 py-4 pl-14 pr-12 rounded-2xl outline-none focus:border-masculine/50 focus:ring-4 focus:ring-masculine/5 transition-all font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
           />
           {searchTerm && (
-            <button 
+            <button
               onClick={() => setSearchTerm('')}
               className="absolute inset-y-0 right-4 flex items-center p-2 text-slate-400 hover:text-feminine transition-colors"
             >
@@ -97,7 +97,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
           )}
         </div>
       </div>
-      
+
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
@@ -110,8 +110,8 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
           <tbody className="divide-y divide-slate-100 dark:divide-white/5">
             <AnimatePresence mode="popLayout">
               {filteredWords.map((word, i) => (
-                <motion.tr 
-                  key={word.id} 
+                <motion.tr
+                  key={word.id}
                   layout
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -120,10 +120,10 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                 >
                   <td className="px-10 py-8">
                     <div className="flex items-center gap-4">
-                      <Badge 
+                      <Badge
                         variant={
-                          word.article === 'der' ? 'blue' : 
-                          word.article === 'die' ? 'rose' : 
+                          word.article === 'der' ? 'blue' :
+                          word.article === 'die' ? 'rose' :
                           word.article === 'das' ? 'emerald' : 'slate'
                         }
                         className="px-3 py-1 rounded-lg text-[10px]"
@@ -146,14 +146,14 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                   </td>
                   <td className="px-10 py-8 text-right">
                     <div className="flex justify-end gap-2">
-                      <button 
+                      <button
                         onClick={() => handleViewClick(word)}
                         className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10"
                         title="Details ansehen"
                       >
                         <Eye className="w-5 h-5" />
                       </button>
-                      <button 
+                      <button
                         onClick={() => handleEditClick(word)}
                         className="text-slate-300 hover:text-masculine transition-all p-3 rounded-[20px] hover:bg-masculine/10 hover:rotate-90"
                         title="Bearbeiten"
@@ -165,7 +165,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                 </motion.tr>
               ))}
             </AnimatePresence>
-            
+
             {filteredWords.length === 0 && (
               <tr>
                 <td colSpan={3} className="px-10 py-32 text-center">
@@ -178,7 +178,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                       Dieser Ordner ist noch leer. Füge dein erstes Wort hinzu, um mit dem Lernen zu beginnen!
                     </p>
                     {folderId && (
-                      <Button 
+                      <Button
                         onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
                         variant="primary"
                         size="lg"
@@ -195,7 +195,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
         </table>
       </div>
 
-      <EditWordModal 
+      <EditWordModal
         word={selectedWord}
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}

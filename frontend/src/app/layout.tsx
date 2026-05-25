@@ -33,7 +33,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#020617] text-slate-50 font-sans">
         <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-masculine/10 via-slate-950 to-slate-950 opacity-100 pointer-events-none" />
         <div className="fixed inset-0 -z-10 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 contrast-150 brightness-100 pointer-events-none" />
-        
+
         <Providers>
           <RootErrorBoundary>
             <main className="flex-1 relative">{children}</main>

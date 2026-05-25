@@ -1,16 +1,24 @@
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Optional
-from app.db.database import get_db
-from app.models.domain import Word, User, Translation, Folder, word_folder, ReviewState, ReviewLog
-from app.schemas.word import WordCreate
-from app.schemas.folder import WordResponse
+
 from app.core.security import get_current_user
+from app.db.database import get_db
+from app.models.domain import Folder, Translation, User, Word, word_folder
+from app.schemas.folder import WordResponse
+from app.schemas.word import WordCreate
 
 router = APIRouter(prefix="/words", tags=["Words"])
 
+
 @router.post("", response_model=WordResponse)
-def create_word(word_data: WordCreate, folder_id: Optional[int] = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_word(
+    word_data: WordCreate,
+    folder_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     # 1. Create the base word object
     new_word = Word(
         user_id=current_user.id,
@@ -23,16 +31,16 @@ def create_word(word_data: WordCreate, folder_id: Optional[int] = None, db: Sess
         is_separable=word_data.is_separable,
         is_reflexive=word_data.is_reflexive,
         perfekt=word_data.perfekt,
-        praeteritum=word_data.praeteritum
+        praeteritum=word_data.praeteritum,
     )
     db.add(new_word)
-    db.commit() # Commit here to get the ID definitively
+    db.commit()  # Commit here to get the ID definitively
     db.refresh(new_word)
-    
+
     # 2. Add translations
     for t_str in word_data.translations:
         db.add(Translation(word_id=new_word.id, translation=t_str))
-    
+
     # 3. Link to folder if provided
     if folder_id:
         folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
@@ -40,48 +48,59 @@ def create_word(word_data: WordCreate, folder_id: Optional[int] = None, db: Sess
             raise HTTPException(status_code=404, detail="Folder not found or access denied")
         db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
 
-            
     db.commit()
     db.refresh(new_word)
     return new_word
 
+
 @router.post("/folders/{folder_id}/words/{word_id}")
-def add_word_to_folder(folder_id: int, word_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def add_word_to_folder(
+    folder_id: int,
+    word_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
     word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
-    
+
     if not folder or not word:
         raise HTTPException(status_code=404, detail="Folder or Word not found")
-        
+
     db.execute(word_folder.insert().values(word_id=word_id, folder_id=folder_id))
     db.commit()
     return {"status": "ok"}
 
+
 @router.put("/{word_id}", response_model=WordResponse)
-def update_word(word_id: int, word_data: WordCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def update_word(
+    word_id: int,
+    word_data: WordCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
     if not word:
         raise HTTPException(status_code=404, detail="Word not found")
-    
+
     for key, value in word_data.model_dump(exclude={"translations"}).items():
         setattr(word, key, value)
-    
+
     # Update translations
     db.query(Translation).filter(Translation.word_id == word_id).delete()
     for t_str in word_data.translations:
         db.add(Translation(word_id=word.id, translation=t_str))
-        
+
     db.commit()
     db.refresh(word)
     return word
+
 
 @router.delete("/{word_id}")
 def delete_word(word_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     word = db.query(Word).filter(Word.id == word_id, Word.user_id == current_user.id).first()
     if not word:
         raise HTTPException(status_code=404, detail="Word not found")
-    
+
     db.delete(word)
     db.commit()
     return {"status": "deleted"}
-

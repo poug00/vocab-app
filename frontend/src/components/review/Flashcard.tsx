@@ -37,7 +37,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
 
   return (
     <div className="w-full max-w-xl relative perspective-1000 aspect-square max-h-[450px]">
-      <motion.div 
+      <motion.div
         className={cn(
           "relative w-full h-full cursor-pointer preserve-3d transition-all duration-700 ease-in-out",
           isFlipped ? "rotate-y-180" : "hover:scale-[1.01]"
@@ -119,7 +119,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
                   </p>
                 </div>
               )}
-              
+
               {word.note && (
                 <p className="text-slate-900/60 text-[10px] font-bold italic">
                   Note: {word.note}

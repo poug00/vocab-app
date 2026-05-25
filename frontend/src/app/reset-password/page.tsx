@@ -61,7 +61,7 @@ function ResetPasswordForm() {
   return (
     <Card className="p-10 bg-white dark:bg-slate-900 rounded-[48px] shadow-2xl border-none w-full max-w-md">
       <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-10 text-center tracking-tight">Neues Passwort vergeben</h2>
-      
+
       {error && (
         <div className="p-5 rounded-2xl mb-8 text-sm font-bold border bg-feminine/10 text-feminine border-feminine/20 flex items-center gap-3">
           <AlertCircle className="w-5 h-5" />
