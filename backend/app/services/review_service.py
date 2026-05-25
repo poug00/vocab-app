@@ -23,24 +23,20 @@ def get_next_word_for_review(db: Session, folder_id: int, force: bool = False):
     )
 
     if not force:
-        # Strict SRS mode: Only words that are actually due
+        # Scheduled reviews
         query = query.filter(or_(ReviewState.score == 0, ReviewState.score == None, ReviewState.next_review <= now))
         order_by = [
-            # Prioritize words that have NEVER been seen
+            # Prioritize new words
             case((or_(ReviewState.score == 0, ReviewState.score == None), 0), else_=1),
-            # Then by how overdue they are (oldest next_review first)
+            # Sort by overdue status
             ReviewState.next_review.asc(),
-            # Add some randomness for words with same priority
             func.random(),
         ]
     else:
-        # Practice mode: Prioritize words NOT reviewed recently
+        # On-demand practice
         order_by = [
-            # Words never reviewed first
             case((ReviewState.last_reviewed == None, 0), else_=1),
-            # Then words reviewed longest ago
             ReviewState.last_reviewed.asc(),
-            # High randomness to feel fresh
             func.random(),
         ]
 

@@ -33,11 +33,12 @@ def seed_real_data():
             db.commit()
             db.refresh(user)
 
-        # 🛡️ Manual Cleanup
+        # Clean up existing data for this user to ensure idempotency
         folder_ids = [f.id for f in db.query(Folder).filter(Folder.user_id == user.id).all()]
         if folder_ids:
             db.query(ReviewState).filter(ReviewState.folder_id.in_(folder_ids)).delete(synchronize_session=False)
             db.query(ReviewLog).filter(ReviewLog.folder_id.in_(folder_ids)).delete(synchronize_session=False)
+
             word_ids = [w.id for w in db.query(Word).filter(Word.user_id == user.id).all()]
             if word_ids:
                 db.execute(word_folder.delete().where(word_folder.c.word_id.in_(word_ids)))

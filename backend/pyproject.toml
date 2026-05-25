@@ -12,7 +12,9 @@ select = ["F", "E", "W", "I"]
 ignore = ["E711"]
 
 [tool.ruff.lint.per-file-ignores]
-"seed_production.py" = ["F811"]
+"seed_demo.py" = ["F811"]
+"seed_benchmark.py" = ["F811"]
+
 
 [tool.ruff.format]
 quote-style = "double"

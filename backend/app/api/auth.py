@@ -126,7 +126,8 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
 
 @router.get("/me/export")
 def export_user_data(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """GDPR: Right to Portability. Exports all user data in JSON format."""
+    """Exports all user data in JSON format for data portability."""
+
     folders = db.query(Folder).filter(Folder.user_id == current_user.id).all()
 
     # This is a simplified export. In a real production app,
@@ -158,7 +159,8 @@ def export_user_data(current_user: User = Depends(get_current_user), db: Session
 
 @router.delete("/me")
 def delete_user_account(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """GDPR: Right to Erasure. Deletes the user and all associated data."""
+    """Deletes the user and all associated data."""
+
     # Cascades handle word/folder deletion as set up in domain.py
     db.delete(current_user)
     db.commit()

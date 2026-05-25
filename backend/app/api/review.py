@@ -50,12 +50,13 @@ def rate_word(
 
     now = datetime.now(timezone.utc)
 
-    # 🧠 Simple Spaced Repetition Logic:
-    # 1 (Again): 1 minute (retry almost immediately)
+    # Spaced Repetition Scheduling:
+    # 1 (Again): 1 minute
     # 2 (Hard): 1 day
-    # 3 (Good): 3 days
-    # 4 (Easy): 7 days
+    # 3 (Good): 4 days
+    # 4 (Very Good): 10 days
     # 5 (Perfect): 14 days
+
     intervals = {
         1: timedelta(minutes=1),
         2: timedelta(days=1),

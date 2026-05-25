@@ -12,7 +12,7 @@ if DATABASE_URL.startswith("sqlite") and ":///" not in DATABASE_URL:
 engine = create_engine(DATABASE_URL)
 
 
-# 🛡️ RESILIENCE FIX: Enable Foreign Keys for SQLite
+# Enable Foreign Keys for SQLite to ensure cascade consistency
 @event.listens_for(engine, "connect")
 def set_sqlite_pragma(dbapi_connection, connection_record):
     if DATABASE_URL.startswith("sqlite"):

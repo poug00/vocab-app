@@ -19,7 +19,7 @@ def create_word(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    # 1. Create the base word object
+    # Create base word entry
     new_word = Word(
         user_id=current_user.id,
         german=word_data.german,
@@ -34,14 +34,14 @@ def create_word(
         praeteritum=word_data.praeteritum,
     )
     db.add(new_word)
-    db.commit()  # Commit here to get the ID definitively
+    db.commit()  # Flush to DB to obtain the primary key
     db.refresh(new_word)
 
-    # 2. Add translations
+    # Attach translations
     for t_str in word_data.translations:
         db.add(Translation(word_id=new_word.id, translation=t_str))
 
-    # 3. Link to folder if provided
+    # Associate with folder if provided
     if folder_id:
         folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
         if not folder:

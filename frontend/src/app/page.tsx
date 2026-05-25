@@ -16,9 +16,9 @@ export default function Home() {
           className="mb-12 flex justify-center"
         >
           <div className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-6 py-2 text-xs font-black uppercase tracking-[0.1em] text-accent backdrop-blur-md shadow-xl">
-            <Sparkles className="w-4 h-4 fill-current" />
-            Spaced Repetition Redefined
+            Modern Language Learning
           </div>
+
         </motion.div>
 
         <motion.h1

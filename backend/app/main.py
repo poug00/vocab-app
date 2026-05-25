@@ -31,6 +31,8 @@ if settings.SENTRY_DSN:
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Adds essential security headers to all outgoing responses."""
+
     async def dispatch(self, request: Request, call_next):
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -64,11 +66,10 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
-# Global Exception Handler for Observability
+# Global Exception Handler
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error("unhandled_exception", error=str(exc), path=request.url.path)
-    # Sentry automatically captures this if initialized
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "An internal server error occurred. Our team has been notified."},
@@ -98,7 +99,7 @@ app.include_router(review.router)
 
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
-    """Deep health check for infrastructure components."""
+    """Status endpoint for infrastructure components."""
     health_status = {
         "status": "healthy",
         "version": settings.VERSION,

@@ -11,10 +11,11 @@ from app.core.config import settings
 from app.db.database import get_db
 from app.models.domain import User
 
-# 🛡️ RESILIENCE FIX: Supporting both pbkdf2_sha256 and bcrypt
-# We use pbkdf2_sha256 as the default for new hashes (no 72-byte limit),
-# but keep bcrypt to support existing users.
+# Supporting both pbkdf2_sha256 and bcrypt.
+# We use pbkdf2_sha256 as the default for new hashes,
+# but keep bcrypt to support existing user accounts.
 pwd_context = CryptContext(schemes=["pbkdf2_sha256", "bcrypt"], deprecated="auto")
+
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 

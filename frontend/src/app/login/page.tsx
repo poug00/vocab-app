@@ -71,7 +71,8 @@ export default function LoginPage() {
             <Sparkles className="w-10 h-10" />
           </div>
           <h1 className="text-5xl font-black text-slate-900 dark:text-white mb-2 tracking-tighter leading-none">Wortschatz</h1>
-          <p className="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px]">Bright Spaced Repetition</p>
+          <p className="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px]">Vokabeltrainer</p>
+
         </div>
 
         <Card className="p-10 border-none shadow-2xl bg-white dark:bg-slate-900 rounded-[48px]">
@@ -179,9 +180,10 @@ export default function LoginPage() {
         onClose={() => setShowForgotDialog(false)}
         title={forgotSuccess ? "Email gesendet" : "Passwort vergessen?"}
         description={forgotSuccess
-          ? "Falls ein Konto mit dieser Email existiert, haben wir einen Reset-Link gesendet. (Checke im MVP die Backend-Konsole)"
+          ? "Falls ein Konto mit dieser Email existiert, haben wir einen Reset-Link gesendet."
           : "Kein Problem! Gib deine Email ein und wir senden dir einen Link zum Zurücksetzen."
         }
+
         variant={forgotSuccess ? "success" : "info"}
         confirmLabel={forgotSuccess ? "Schließen" : "Link anfordern"}
         onConfirm={forgotSuccess ? () => setShowForgotDialog(false) : handleForgotSubmit}

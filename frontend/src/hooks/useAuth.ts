@@ -34,10 +34,11 @@ export function useAuth() {
     if (refreshToken) {
       localStorage.setItem('refresh_token', refreshToken);
     }
-    // 🛡️ SECURITY FIX: Hardened Cookie Flags
+    // Hardened Cookie Flags for security
     const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `vocab_token=${token}; path=/; max-age=86400; SameSite=Strict${secureFlag}`;
     setIsAuthenticated(true);
+
 
     router.push('/dashboard');
   }, [router]);

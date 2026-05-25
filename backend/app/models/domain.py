@@ -18,8 +18,9 @@ from sqlalchemy.orm import relationship
 from app.db.database import Base
 
 
-# 🛡️ RESILIENCE FIX: Cross-platform GUID type for SQLite & Postgres
+# Cross-platform GUID type for SQLite & Postgres
 class GUID(TypeDecorator):
+
     """Platform-independent GUID type.
     Uses PostgreSQL's UUID type, otherwise uses CHAR(32), storing as string without hyphens.
     """
@@ -71,7 +72,7 @@ class User(Base):
     reset_token = Column(String, nullable=True, index=True)
     reset_token_expires = Column(DateTime, nullable=True)
 
-    # 🛡️ GDPR Fix: Relationships for automated cleanup
+    # Relationships for automated cleanup (GDPR compliance)
     folders = relationship("Folder", backref="user", cascade="all, delete-orphan", passive_deletes=True)
     words = relationship("Word", backref="user", cascade="all, delete-orphan", passive_deletes=True)
 
@@ -84,8 +85,9 @@ class Folder(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     words = relationship("Word", secondary=word_folder, back_populates="folders")
 
-    # 🛡️ GDPR Fix: Cleanup associations
+    # Cleanup associations
     review_states = relationship("ReviewState", backref="folder", cascade="all, delete-orphan", passive_deletes=True)
+
     review_logs = relationship("ReviewLog", backref="folder", cascade="all, delete-orphan", passive_deletes=True)
 
 

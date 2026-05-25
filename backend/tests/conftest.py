@@ -14,7 +14,7 @@ SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./test.db")
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 
 
-# 🛡️ RESILIENCE FIX: Enable Foreign Keys for Test SQLite
+# Enable Foreign Keys for SQLite during tests
 @event.listens_for(engine, "connect")
 def set_sqlite_pragma(dbapi_connection, connection_record):
     if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
