@@ -1,12 +1,14 @@
-# Production stack.
+# Production stack (TLS-terminated by Caddy).
 #
 # Usage:
-#   1. cp .env.example .env   and fill in real secrets (see DEPLOYMENT.md)
-#   2. docker compose -f docker-compose.prod.yml up -d --build
+#   1. ./scripts/gen-secrets.sh    # scaffolds .env with strong secrets
+#   2. edit .env: set APP_DOMAIN, API_DOMAIN, ACME_EMAIL, BACKEND_CORS_ORIGINS,
+#      NEXT_PUBLIC_API_URL (see DEPLOYMENT.md)
+#   3. docker compose -f docker-compose.prod.yml up -d --build
 #
-# All secrets come from the environment / .env file — nothing sensitive is
-# hardcoded here. Values marked ${VAR:?...} are REQUIRED and will abort the
-# start if unset.
+# Topology:  browser --HTTPS--> caddy(:443) --> frontend:3000 / backend:8000
+# App containers are NOT published to the host; only Caddy is edge-facing.
+# Values marked ${VAR:?...} are REQUIRED and abort the start if unset.
 
 services:
   db:
@@ -46,8 +48,6 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-4}
     expose:
       - "8000"
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
 
   frontend:
     build:
@@ -57,13 +57,53 @@ services:
         # Baked into the client bundle at build time — must be the URL the
         # browser uses to reach the backend (e.g. https://api.example.com).
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL is required}
+        NEXT_PUBLIC_PASSWORD_RESET_ENABLED: ${NEXT_PUBLIC_PASSWORD_RESET_ENABLED:-false}
     restart: always
     environment:
       - NODE_ENV=production
     depends_on:
       - backend
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "80:80"
+      - "443:443"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:?APP_DOMAIN is required, e.g. app.example.com}
+      - API_DOMAIN=${API_DOMAIN:?API_DOMAIN is required, e.g. api.example.com}
+      - ACME_EMAIL=${ACME_EMAIL:?ACME_EMAIL is required for Let's Encrypt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  backup:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - PGHOST=db
+      - PGUSER=${POSTGRES_USER:-vocab_user}
+      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - PGDATABASE=${POSTGRES_DB:-vocab_db}
+      - BACKUP_INTERVAL_SECONDS=${BACKUP_INTERVAL_SECONDS:-86400}
+      - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-7}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+      - backups:/backups
+    entrypoint: ["/bin/sh", "/backup-loop.sh"]
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
+  backups:

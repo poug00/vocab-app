@@ -9,6 +9,11 @@ import { Dialog } from '@/components/ui/Dialog';
 import { useMutation } from '@tanstack/react-query';
 import { cn, getApiErrorMessage } from '@/lib/utils';
 
+// Password reset requires email delivery, which isn't wired yet. Keep the flow
+// hidden until an email provider is configured (Phase 1) so users don't hit a
+// dead end. Flip on with NEXT_PUBLIC_PASSWORD_RESET_ENABLED=true.
+const passwordResetEnabled = process.env.NEXT_PUBLIC_PASSWORD_RESET_ENABLED === 'true';
+
 export default function LoginPage() {
   const { login } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
@@ -116,7 +121,7 @@ export default function LoginPage() {
             <div className="relative">
               <div className="flex justify-between items-center mb-2 px-1">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Passwort</label>
-                {isLogin && (
+                {isLogin && passwordResetEnabled && (
                   <button
                     type="button"
                     onClick={() => {

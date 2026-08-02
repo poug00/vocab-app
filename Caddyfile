@@ -1,0 +1,21 @@
+# Caddy reverse proxy with automatic HTTPS (Let's Encrypt).
+# Domains and the ACME contact email come from the environment (see .env).
+#
+#   APP_DOMAIN  -> the Next.js frontend
+#   API_DOMAIN  -> the FastAPI backend
+#
+# Caddy provisions and renews TLS certificates automatically on first request.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy backend:8000
+}
