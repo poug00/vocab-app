@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { FolderCard } from '@/components/folder/FolderCard';
 import { CreateFolderModal } from '@/components/folder/CreateFolderModal';
 import { Button } from '@/components/ui/Button';
-import { LogOut, Plus, LayoutGrid, Sparkles, BarChart3, Folder as FolderIcon, Loader2 } from 'lucide-react';
+import { Plus, LayoutGrid, Sparkles, BarChart3, Folder as FolderIcon, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StatsTab } from '@/components/dashboard/StatsTab';
 import { cn } from '@/lib/utils';
@@ -29,7 +29,7 @@ const itemVariants = {
 export default function DashboardPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { logout, isLoggingOut } = useAuth();
+  const { isLoggingOut } = useAuth();
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'folders' | 'stats'>('folders');
   const { folders, isLoading, createFolder, deleteFolder, updateFolder } = useFolders();
@@ -136,14 +136,6 @@ export default function DashboardPage() {
                 Statistik
               </button>
             </div>
-            <Button
-              onClick={logout}
-              variant="ghost"
-              size="lg"
-              className="text-slate-400 hover:text-feminine hover:bg-feminine/5 px-4 ml-auto sm:ml-0 rounded-2xl"
-            >
-              <LogOut className="w-5 h-5" />
-            </Button>
           </div>
         </header>
 

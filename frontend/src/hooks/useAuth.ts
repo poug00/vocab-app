@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { clearSession, getAccessToken, setSession } from '@/lib/auth';
 
 export function useAuth() {
   const router = useRouter();
@@ -10,37 +11,22 @@ export function useAuth() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    setIsAuthenticated(!!token);
+    setIsAuthenticated(!!getAccessToken());
   }, []);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(() => {
     setIsLoggingOut(true);
-
-    // Snappier transition delay
-    await new Promise(resolve => setTimeout(resolve, 600));
-
+    clearSession();
     queryClient.clear();
-    localStorage.removeItem('token');
-    localStorage.removeItem('refresh_token');
-    document.cookie = "vocab_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     setIsAuthenticated(false);
+    router.replace('/login');
     setIsLoggingOut(false);
-    router.push('/login');
   }, [router, queryClient]);
 
   const login = useCallback((token: string, refreshToken?: string) => {
-    localStorage.setItem('token', token);
-    if (refreshToken) {
-      localStorage.setItem('refresh_token', refreshToken);
-    }
-    // Hardened Cookie Flags for security
-    const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `vocab_token=${token}; path=/; max-age=86400; SameSite=Strict${secureFlag}`;
+    setSession(token, refreshToken);
     setIsAuthenticated(true);
-
-
-    router.push('/dashboard');
+    router.replace('/dashboard');
   }, [router]);
 
   return {

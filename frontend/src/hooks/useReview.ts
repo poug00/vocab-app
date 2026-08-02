@@ -33,11 +33,17 @@ export function useReview(folderId: string) {
     },
     onSuccess: () => {
       setSessionCount(prev => prev + 1);
-      // Small delay to allow flip-back animation to complete before showing next word
+      // Fetch the next word almost immediately (the API is single-digit ms). The
+      // short delay only lets the card's flip-back animation finish; it is not a
+      // wait on the network.
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ['reviewWord', folderId] });
         setIsTransitioning(false);
-      }, 400);
+      }, 150);
+      // Keep folder stats (due/learned counts) fresh without blocking the card.
+      queryClient.invalidateQueries({ queryKey: ['folder', folderId] });
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
+      queryClient.invalidateQueries({ queryKey: ['reviewStats'] });
     },
     onError: () => {
       setIsTransitioning(false);

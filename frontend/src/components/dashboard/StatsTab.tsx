@@ -19,19 +19,23 @@ export const StatsTab = () => {
   const fullStats = useMemo(() => {
     if (!statsRaw) return [];
 
-    // Generate last 7 days including today
+    // Generate the last 7 days including today. The backend groups review logs
+    // by UTC date, so bucket in UTC here too — using local midnight + toISOString
+    // rolls the date back a day in UTC+ timezones and never matches the backend
+    // (which showed 0 reviews for users ahead of UTC).
     const days = [];
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setHours(0,0,0,0);
-      d.setDate(d.getDate() - i);
+      const d = new Date(today);
+      d.setUTCDate(d.getUTCDate() - i);
       const dateStr = d.toISOString().split('T')[0];
 
       const found = statsRaw.find((s: any) => s.date === dateStr);
       days.push({
         date: dateStr,
         count: found ? found.count : 0,
-        label: d.toLocaleDateString('de-DE', { weekday: 'short' })
+        label: d.toLocaleDateString('de-DE', { weekday: 'short', timeZone: 'UTC' })
       });
     }
     return days;

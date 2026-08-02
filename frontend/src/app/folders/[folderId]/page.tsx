@@ -25,20 +25,23 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
     queryKey: ['folder', folderId],
     queryFn: async () => {
       const res = await api.get(`/folders/${folderId}`);
-      setNewName(res.data.name);
       return res.data;
     }
   });
 
   const deleteFolderMutation = useMutation({
     mutationFn: async () => api.delete(`/folders/${folderId}`),
-    onSuccess: () => router.push('/dashboard')
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
+      router.push('/dashboard');
+    }
   });
 
   const renameFolderMutation = useMutation({
     mutationFn: async (updatedName: string) => api.put(`/folders/${folderId}`, { name: updatedName }),
     onSuccess: () => {
       refetch();
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
       setShowRenameModal(false);
     }
   });
@@ -80,7 +83,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
       <div className="bg-rose-50 text-rose-500 p-8 rounded-[40px] border border-rose-100 max-w-md">
         <p className="font-black text-2xl mb-4 uppercase tracking-tight text-feminine">Upps! Ordner nicht gefunden</p>
         <p className="text-slate-500 font-medium mb-8">Der Ordner existiert entweder nicht oder du hast keine Zugriffsberechtigung.</p>
-        <Button variant="primary" onClick={() => window.location.href = '/dashboard'} className="bg-masculine">
+        <Button variant="primary" onClick={() => router.push('/dashboard')} className="bg-masculine">
           Zurück zum Dashboard
         </Button>
       </div>
@@ -110,7 +113,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
               <div>
                 <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white leading-none tracking-tighter mb-4">{folder.name}</h1>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => setShowRenameModal(true)} className="text-slate-400 hover:text-masculine px-4">
+                  <Button variant="ghost" size="sm" onClick={() => { setNewName(folder.name); setShowRenameModal(true); }} className="text-slate-400 hover:text-masculine px-4">
                     <Edit3 className="w-4 h-4 mr-2" /> Umbenennen
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setShowDeleteConfirm(true)} className="text-slate-400 hover:text-feminine px-4">
@@ -125,7 +128,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
                 variant="primary"
                 size="xl"
                 className="flex-1 lg:flex-none shadow-2xl shadow-masculine/20 bg-masculine py-6 px-10 rounded-[28px]"
-                onClick={() => window.location.href = `/review/${folderId}`}
+                onClick={() => router.push(`/review/${folderId}`)}
               >
                 <Play className="w-6 h-6 fill-current" />
                 <span className="text-lg">Review starten</span>
@@ -135,7 +138,7 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
                   variant="outline"
                   size="xl"
                   className="flex-1 sm:flex-none py-6 px-10 rounded-[28px] hover:border-masculine hover:bg-masculine/5"
-                  onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
+                  onClick={() => router.push(`/words/new?folderId=${folderId}`)}
                   title="Wort hinzufügen"
                 >
                   <Plus className="w-6 h-6" />

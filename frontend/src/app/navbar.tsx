@@ -1,15 +1,19 @@
 'use client';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Book, LayoutDashboard, LogOut, Plus } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function Navbar() {
-  const router = useRouter();
   const pathname = usePathname();
+  const { logout } = useAuth();
 
-  const isAuthPage = pathname === '/login' || pathname === '/';
-  if (isAuthPage) return null;
+  // Hidden on marketing/auth pages, and on the review screen which is a focused,
+  // full-screen study surface that should stay distraction-free.
+  const isHiddenPage =
+    pathname === '/login' || pathname === '/' || pathname === '/reset-password' || pathname.startsWith('/review');
+  if (isHiddenPage) return null;
 
   const getNavItemClasses = (path: string) => cn(
     'flex items-center gap-2 px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-widest transition-all',
@@ -39,7 +43,7 @@ export default function Navbar() {
         <div className="h-6 w-px bg-white/10 mx-2" />
 
         <button
-          onClick={() => { localStorage.removeItem('token'); router.push('/login'); }}
+          onClick={logout}
           className="flex h-12 w-12 items-center justify-center rounded-2xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-all"
         >
           <LogOut className="w-5 h-5" />

@@ -1,7 +1,9 @@
 'use client';
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/utils';
 import Link from 'next/link';
 import { ChevronLeft, Save, Plus, BookOpen, Layers, Languages, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 function NewWordForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const folderId = searchParams.get('folderId');
 
@@ -59,9 +62,12 @@ function NewWordForm() {
 
       const url = folderId ? `/words?folder_id=${folderId}` : '/words';
       await api.post(url, payload);
+      // Invalidate cached views so the new word/counts show up immediately.
+      if (folderId) queryClient.invalidateQueries({ queryKey: ['folder', folderId] });
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
       router.push(folderId ? `/folders/${folderId}` : '/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Fehler beim Speichern');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Fehler beim Speichern'));
       setLoading(false);
     }
   };

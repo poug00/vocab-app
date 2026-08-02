@@ -10,9 +10,9 @@ export function useFolders() {
       const res = await api.get('/folders');
       return res.data;
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    // Inherits global defaults (staleTime 30s, no refetch-on-focus). Refetching
+    // on mount when stale keeps folder counts fresh after adding words/reviews,
+    // while still serving the cache instantly on quick back-and-forth nav.
   });
 
   const createFolder = useMutation({

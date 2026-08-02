@@ -1,17 +1,15 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Sparkles, Mail, Lock, ArrowRight, HelpCircle } from 'lucide-react';
+import { Sparkles, Mail, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog } from '@/components/ui/Dialog';
 import { useMutation } from '@tanstack/react-query';
-import { cn } from '@/lib/utils';
+import { cn, getApiErrorMessage } from '@/lib/utils';
 
 export default function LoginPage() {
-  const router = useRouter();
   const { login } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -47,8 +45,8 @@ export default function LoginPage() {
         setIsLogin(true);
         setError('Registrierung erfolgreich! Bitte logge dich ein.');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Ein Fehler ist aufgetreten');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }

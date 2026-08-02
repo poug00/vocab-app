@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Plus, BookOpen, Search, X, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -65,14 +66,15 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
             </div>
           </div>
           {folderId && (
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
-              className="rounded-xl px-6 bg-masculine"
-            >
-              <Plus className="w-4 h-4 mr-2" /> Wort hinzufügen
-            </Button>
+            <Link href={`/words/new?folderId=${folderId}`}>
+              <Button
+                variant="primary"
+                size="md"
+                className="rounded-xl px-6 bg-masculine"
+              >
+                <Plus className="w-4 h-4 mr-2" /> Wort hinzufügen
+              </Button>
+            </Link>
           )}
         </div>
 
@@ -178,14 +180,15 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                       Dieser Ordner ist noch leer. Füge dein erstes Wort hinzu, um mit dem Lernen zu beginnen!
                     </p>
                     {folderId && (
-                      <Button
-                        onClick={() => window.location.href = `/words/new?folderId=${folderId}`}
-                        variant="primary"
-                        size="lg"
-                        className="rounded-2xl px-8 shadow-xl bg-masculine"
-                      >
-                        <Plus className="w-5 h-5 mr-2" /> Erstes Wort hinzufügen
-                      </Button>
+                      <Link href={`/words/new?folderId=${folderId}`}>
+                        <Button
+                          variant="primary"
+                          size="lg"
+                          className="rounded-2xl px-8 shadow-xl bg-masculine"
+                        >
+                          <Plus className="w-5 h-5 mr-2" /> Erstes Wort hinzufügen
+                        </Button>
+                      </Link>
                     )}
                   </div>
                 </td>
