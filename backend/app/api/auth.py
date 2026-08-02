@@ -1,6 +1,7 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 
+import structlog
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError, jwt
@@ -24,6 +25,7 @@ from app.schemas.user import (
     UserResponse,
 )
 
+logger = structlog.get_logger()
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
@@ -75,10 +77,13 @@ def refresh_token(refresh_token: str = Body(..., embed=True), db: Session = Depe
         if user is None:
             raise credentials_exception
 
+        # Rotate the refresh token on every use so a leaked token has a limited
+        # lifetime and cannot be replayed indefinitely.
         new_access_token = create_access_token(data={"sub": str(user.id)})
+        new_refresh_token = create_refresh_token(data={"sub": str(user.id)})
         return {
             "access_token": new_access_token,
-            "refresh_token": refresh_token,
+            "refresh_token": new_refresh_token,
             "token_type": "bearer",
         }
     except JWTError:
@@ -97,8 +102,10 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
     user.reset_token_expires = datetime.now(timezone.utc) + timedelta(minutes=15)
     db.commit()
 
-    # 📧 SMTP Logic would go here. For MVP, we log it:
-    print(f"DEBUG: Password reset for {user.email}: {reset_token}")
+    # MVP: no email delivery yet. The token is emitted to server logs so it can be
+    # relayed manually. Replace this with SMTP delivery before public launch
+    # (see DEPLOYMENT.md "Known limitations").
+    logger.warning("password_reset_requested", email=user.email, reset_token=reset_token)
 
     return {"status": "ok", "message": "Password reset link generated."}
 

@@ -1,5 +1,5 @@
-# docker-compose.yml
-version: '3.8'
+# Local development stack (hot reload, permissive defaults).
+# For production use docker-compose.prod.yml.
 
 services:
   db:
@@ -12,6 +12,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vocab_user -d vocab_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   backend:
     build: ./backend
@@ -20,14 +25,19 @@ services:
     environment:
       - DATABASE_URL=postgresql://vocab_user:vocab_password@db:5432/vocab_db
       - SECRET_KEY=supersecretkey_change_in_production
+      - ENV=development
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    # entrypoint.sh runs `alembic upgrade head` before this command.
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ./backend:/app
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: runner
     ports:
       - "3000:3000"
     environment:

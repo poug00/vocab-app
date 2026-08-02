@@ -114,9 +114,11 @@ def health_check(db: Session = Depends(get_db)):
         health_status["components"]["database"] = "healthy"
     except Exception as e:
         logger.error("health_check_db_failed", error=str(e))
-        health_status["status"] = "degraded"
+        # The database is a hard dependency: report unhealthy so orchestrators
+        # (compose/k8s/load balancers) can pull this instance out of rotation.
+        health_status["status"] = "unhealthy"
 
-    if health_status["status"] == "unhealthy":
+    if health_status["status"] != "healthy":
         return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content=health_status)
 
     return health_status

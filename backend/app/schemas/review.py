@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ReviewRating(BaseModel):
     word_id: int
     folder_id: int
-    score: int
+    score: int = Field(..., ge=1, le=5, description="Rating from 1 (Again) to 5 (Perfect)")

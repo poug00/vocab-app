@@ -8,6 +8,7 @@ __pycache__
 .dockerignore
 venv
 .venv
-alembic.ini
-alembic
+.ruff_cache
+.pytest_cache
 *.db
+tests

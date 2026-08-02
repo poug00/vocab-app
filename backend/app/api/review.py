@@ -9,7 +9,7 @@ from app.db.database import get_db
 from app.models.domain import Folder, ReviewLog, ReviewState, User
 from app.schemas.folder import WordResponse
 from app.schemas.review import ReviewRating
-from app.services.review_service import get_next_word_for_review
+from app.services.review_service import get_next_word_for_review, schedule_review
 
 router = APIRouter(prefix="/review", tags=["Review"])
 
@@ -50,30 +50,19 @@ def rate_word(
 
     now = datetime.now(timezone.utc)
 
-    # Spaced Repetition Scheduling:
-    # 1 (Again): 1 minute
-    # 2 (Hard): 1 day
-    # 3 (Good): 4 days
-    # 4 (Very Good): 10 days
-    # 5 (Perfect): 14 days
-
-    intervals = {
-        1: timedelta(minutes=1),
-        2: timedelta(days=1),
-        3: timedelta(days=3),
-        4: timedelta(days=7),
-        5: timedelta(days=14),
-    }
-
-    # default to 1 day if something is weird
-    wait_time = intervals.get(rating.score, timedelta(days=1))
-    next_review = now + wait_time
+    # Spaced-repetition scheduling. The first graded review of a word uses the
+    # base interval for the grade (Again ~1min, Hard 1d, Good 3d, Very good 7d,
+    # Perfect 14d); subsequent reviews grow multiplicatively via the ease factor.
+    result = schedule_review(state, rating.score, now)
+    next_review = result.next_review
 
     if state:
         state.score = rating.score
         state.review_count += 1
         state.last_reviewed = now
         state.next_review = next_review
+        state.interval_days = result.interval_days
+        state.ease_factor = result.ease_factor
     else:
         new_state = ReviewState(
             word_id=rating.word_id,
@@ -82,6 +71,8 @@ def rate_word(
             review_count=1,
             last_reviewed=now,
             next_review=next_review,
+            interval_days=result.interval_days,
+            ease_factor=result.ease_factor,
         )
         db.add(new_state)
 

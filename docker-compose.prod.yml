@@ -1,0 +1,69 @@
+# Production stack.
+#
+# Usage:
+#   1. cp .env.example .env   and fill in real secrets (see DEPLOYMENT.md)
+#   2. docker compose -f docker-compose.prod.yml up -d --build
+#
+# All secrets come from the environment / .env file — nothing sensitive is
+# hardcoded here. Values marked ${VAR:?...} are REQUIRED and will abort the
+# start if unset.
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vocab_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-vocab_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vocab_user} -d ${POSTGRES_DB:-vocab_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-vocab_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-vocab_db}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY is required}
+      - ENV=production
+      - DEBUG=False
+      - COOKIE_SECURE=True
+      - COOKIE_SAMESITE=${COOKIE_SAMESITE:-lax}
+      - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:?BACKEND_CORS_ORIGINS is required, e.g. https://app.example.com}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-60}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    # entrypoint.sh runs `alembic upgrade head`, then starts the workers.
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-4}
+    expose:
+      - "8000"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+      args:
+        # Baked into the client bundle at build time — must be the URL the
+        # browser uses to reach the backend (e.g. https://api.example.com).
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL is required}
+    restart: always
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+
+volumes:
+  postgres_data:

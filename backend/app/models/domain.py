@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -131,6 +132,11 @@ class ReviewState(Base):
     review_count = Column(Integer, default=0)
     last_reviewed = Column(DateTime, nullable=True, index=True)
     next_review = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+    # Spaced-repetition state (SM-2 inspired). ease_factor grows/shrinks with
+    # performance; interval_days is the length of the current review interval.
+    ease_factor = Column(Float, default=2.5)
+    interval_days = Column(Float, default=0.0)
 
 
 class ReviewLog(Base):
