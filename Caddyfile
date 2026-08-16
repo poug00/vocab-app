@@ -1,6 +1,7 @@
 # Caddy reverse proxy with automatic HTTPS (Let's Encrypt).
 # Domains and the ACME contact email come from the environment (see .env).
 #
+#   ROOT_DOMAIN -> static personal landing page (served from /srv/landing)
 #   APP_DOMAIN  -> the Next.js frontend
 #   API_DOMAIN  -> the FastAPI backend
 #
@@ -8,6 +9,18 @@
 
 {
 	email {$ACME_EMAIL}
+}
+
+# Apex domain: serve the static landing page.
+{$ROOT_DOMAIN} {
+	encode zstd gzip
+	root * /srv/landing
+	file_server
+}
+
+# Redirect www -> apex.
+www.{$ROOT_DOMAIN} {
+	redir https://{$ROOT_DOMAIN}{uri} permanent
 }
 
 {$APP_DOMAIN} {
