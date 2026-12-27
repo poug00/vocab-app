@@ -23,6 +23,9 @@ export default function Navbar() {
   );
 
   return (
+    <>
+    {/* Spacer: the nav is fixed, so reserve its height to keep it from covering page content. */}
+    <div aria-hidden className="h-24 shrink-0" />
     <div className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
       <nav className="flex items-center gap-2 bg-slate-900/80 backdrop-blur-xl border border-white/10 p-2 rounded-[32px] shadow-2xl pointer-events-auto">
         <Link href="/dashboard" className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-slate-950 shadow-lg">
@@ -50,5 +53,6 @@ export default function Navbar() {
         </button>
       </nav>
     </div>
+    </>
   );
 }

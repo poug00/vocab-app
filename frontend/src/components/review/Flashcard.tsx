@@ -55,7 +55,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
               {word?.translations.map((t: any) => t.translation).join(', ')}
             </h1>
             <div className="mt-8 flex flex-col items-center gap-4">
-               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center bg-white/5 backdrop-blur-md">
+               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center bg-white/5">
                   <RotateCw className="w-5 h-5 text-slate-400" />
                </div>
                <p className="text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">Reveal German</p>
@@ -86,7 +86,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
                   {word.german}
                 </h2>
                 {word.plural && (
-                  <div className="inline-block px-4 py-1 rounded-xl bg-accent/20 text-accent font-black text-lg border-2 border-accent/40 shadow-xl shadow-accent/5 backdrop-blur-md">
+                  <div className="inline-block px-4 py-1 rounded-xl bg-accent/20 text-accent font-black text-lg border-2 border-accent/40 shadow-xl shadow-accent/5">
                     pl: {word.plural}
                   </div>
                 )}
@@ -95,13 +95,13 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
               {(word.perfekt || word.praeteritum) && (
                 <div className="grid grid-cols-2 gap-3 w-full px-2">
                   {word.praeteritum && (
-                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30 backdrop-blur-sm">
+                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30">
                       <p className="text-[9px] font-black text-slate-900/50 uppercase mb-1 tracking-widest">Präteritum</p>
                       <p className="font-black text-slate-950 text-sm tracking-tight">{word.praeteritum}</p>
                     </div>
                   )}
                   {word.perfekt && (
-                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30 backdrop-blur-sm">
+                    <div className="p-4 bg-white/20 rounded-[24px] border border-white/30">
                       <p className="text-[9px] font-black text-slate-900/50 uppercase mb-1 tracking-widest">Perfekt</p>
                       <p className="font-black text-slate-950 text-sm tracking-tight">{word.perfekt}</p>
                     </div>
@@ -110,7 +110,7 @@ export const Flashcard = ({ word, isFlipped, onFlip }: FlashcardProps) => {
               )}
 
               {word.example && (
-                <div className="bg-white/20 p-5 rounded-[32px] w-full border border-white/30 backdrop-blur-sm">
+                <div className="bg-white/20 p-5 rounded-[32px] w-full border border-white/30">
                   <p className="text-slate-900/40 font-black uppercase tracking-[0.2em] text-[8px] mb-2 flex items-center gap-2 justify-center">
                     <BookOpen className="w-3 h-3" /> Context
                   </p>

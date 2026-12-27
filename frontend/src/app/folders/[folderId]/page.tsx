@@ -91,12 +91,12 @@ export default function FolderDetailsPage({ params }: { params: Promise<{ folder
   );
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 selection:bg-masculine selection:text-white pb-32">
+    <div className="p-4 sm:p-8 selection:bg-masculine selection:text-white pb-32">
       <div className="max-w-6xl mx-auto">
         <Breadcrumbs items={[{ label: folder.name }]} />
 
         <header className="flex flex-col gap-10 mb-16">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 bg-white/5 dark:bg-slate-900/50 backdrop-blur-xl p-8 sm:p-12 rounded-[48px] border border-white/5 shadow-2xl">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 bg-white/5 dark:bg-slate-900/50 p-8 sm:p-12 rounded-[48px] border border-white/5 shadow-2xl">
             <div className="space-y-6">
               <div className="flex items-center gap-4">
                 <div className="bg-masculine p-4 rounded-[24px] text-white shadow-xl shadow-masculine/20">

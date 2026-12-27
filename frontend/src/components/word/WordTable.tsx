@@ -1,6 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useDeferredValue } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Plus, BookOpen, Search, X, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -23,6 +22,10 @@ interface Word {
   praeteritum?: string;
 }
 
+// Rows rendered up front; more are revealed on demand. Keeps the DOM (and every
+// style/layout pass) bounded for large folders.
+const PAGE_SIZE = 100;
+
 interface WordTableProps {
   words: Word[];
   folderId?: string;
@@ -35,12 +38,27 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
+  // Filtering runs against a deferred copy of the term so typing stays responsive
+  // even when the list is long.
+  const deferredSearch = useDeferredValue(searchTerm);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [lastSearch, setLastSearch] = useState(deferredSearch);
+  if (lastSearch !== deferredSearch) {
+    // A new search starts again from the first page.
+    setLastSearch(deferredSearch);
+    setVisibleCount(PAGE_SIZE);
+  }
+
   const filteredWords = useMemo(() => {
+    const term = deferredSearch.trim().toLowerCase();
+    if (!term) return words;
     return words.filter(word =>
-      word.german.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      word.translations.some(t => t.translation.toLowerCase().includes(searchTerm.toLowerCase()))
+      word.german.toLowerCase().includes(term) ||
+      word.translations.some(t => t.translation.toLowerCase().includes(term))
     );
-  }, [words, searchTerm]);
+  }, [words, deferredSearch]);
+
+  const visibleWords = filteredWords.slice(0, visibleCount);
 
   const handleEditClick = (word: Word) => {
     setSelectedWord(word);
@@ -53,7 +71,7 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
   };
 
   return (
-    <Card className="p-0 border-none shadow-indigo-100/10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-[40px] relative">
+    <Card className="p-0 border-none shadow-indigo-100/10 bg-white/50 dark:bg-slate-900/50 rounded-[40px] relative">
       <div className="p-8 sm:p-10 border-b border-slate-100 dark:border-white/5 space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
@@ -110,15 +128,10 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-            <AnimatePresence mode="popLayout">
-              {filteredWords.map((word, i) => (
-                <motion.tr
+              {visibleWords.map((word) => (
+                <tr
                   key={word.id}
-                  layout
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="hover:bg-white dark:hover:bg-white/5 transition-all group"
+                  className="hover:bg-white dark:hover:bg-white/5 transition-colors group"
                 >
                   <td className="px-10 py-8">
                     <div className="flex items-center gap-4">
@@ -164,9 +177,8 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                       </button>
                     </div>
                   </td>
-                </motion.tr>
+                </tr>
               ))}
-            </AnimatePresence>
 
             {filteredWords.length === 0 && (
               <tr>
@@ -177,9 +189,11 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
                     </div>
                     <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3">Keine Wörter gefunden</h3>
                     <p className="text-slate-400 font-medium mb-10 leading-relaxed">
-                      Dieser Ordner ist noch leer. Füge dein erstes Wort hinzu, um mit dem Lernen zu beginnen!
+                      {words.length > 0
+                        ? 'Keine Treffer für deine Suche.'
+                        : 'Dieser Ordner ist noch leer. Füge dein erstes Wort hinzu, um mit dem Lernen zu beginnen!'}
                     </p>
-                    {folderId && (
+                    {folderId && words.length === 0 && (
                       <Link href={`/words/new?folderId=${folderId}`}>
                         <Button
                           variant="primary"
@@ -197,6 +211,19 @@ export const WordTable = ({ words, folderId, onSuccess }: WordTableProps) => {
           </tbody>
         </table>
       </div>
+
+      {filteredWords.length > visibleCount && (
+        <div className="p-8 flex justify-center border-t border-slate-100 dark:border-white/5">
+          <Button
+            variant="outline"
+            size="md"
+            className="rounded-xl px-6"
+            onClick={() => setVisibleCount(count => count + PAGE_SIZE)}
+          >
+            Weitere {Math.min(PAGE_SIZE, filteredWords.length - visibleCount)} von {filteredWords.length - visibleCount} anzeigen
+          </Button>
+        </div>
+      )}
 
       <EditWordModal
         word={selectedWord}

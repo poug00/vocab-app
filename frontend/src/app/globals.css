@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/* The app is dark-only: the layout paints a dark body and <html> carries the
+   `dark` class. Bind `dark:` variants to that class instead of the OS
+   preference, otherwise users in light mode get light-first component styles
+   (white cards, dark text) on the dark background. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #fcfcfd;
-  --foreground: #0f172a;
+  --background: #020617;
+  --foreground: #f8fafc;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -15,13 +22,6 @@
   --color-neuter: #52C470;
   --color-accent: #F2D147;
   --color-surface: #B99BDE;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #020617;
-    --foreground: #f8fafc;
-  }
 }
 
 body {

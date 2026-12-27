@@ -6,8 +6,8 @@ import { ArrowRight, Sparkles } from "lucide-react";
 export default function Home() {
   return (
     <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 overflow-hidden bg-[#020617]">
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-masculine/10 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-feminine/5 rounded-full blur-[120px] -z-10" />
+      <div className="absolute -top-32 -right-32 w-[760px] h-[760px] rounded-full bg-[radial-gradient(circle,rgba(94,137,237,0.12)_0%,transparent_65%)] -z-10 pointer-events-none" />
+      <div className="absolute -bottom-32 -left-32 w-[760px] h-[760px] rounded-full bg-[radial-gradient(circle,rgba(239,110,165,0.07)_0%,transparent_65%)] -z-10 pointer-events-none" />
 
       <main className="mx-auto max-w-5xl text-center">
         <motion.div
