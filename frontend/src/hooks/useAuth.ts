@@ -2,7 +2,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { clearSession, getAccessToken, setSession } from '@/lib/auth';
+import { clearSession, getAccessToken, getRefreshToken, setSession } from '@/lib/auth';
+import { api } from '@/lib/api';
 
 export function useAuth() {
   const router = useRouter();
@@ -16,6 +17,10 @@ export function useAuth() {
 
   const logout = useCallback(() => {
     setIsLoggingOut(true);
+    // Revoke the session server-side so the refresh token can't be reused.
+    // Fire-and-forget: local sign-out must not wait on (or fail with) the network.
+    const refreshToken = getRefreshToken();
+    if (refreshToken) api.post('/auth/logout', { refresh_token: refreshToken }).catch(() => {});
     clearSession();
     queryClient.clear();
     setIsAuthenticated(false);

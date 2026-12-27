@@ -60,6 +60,17 @@ docker-compose.prod.yml    # production
   `RATE_LIMIT_PER_MINUTE` to every route; auth routes add `AUTH_RATE_LIMIT`. Keyed on
   client IP, which needs uvicorn `--proxy-headers --forwarded-allow-ips` behind Caddy.
   Disabled in tests via `conftest.py`; re-enable per test with `limiter.enabled = True`.
+- **Sessions** (`services/token_service.py`): refresh tokens are recorded in
+  `refresh_tokens`; each login is a family, rotation revokes the presented token, and
+  replaying a revoked one (after a 30s race grace) revokes the family. `POST /auth/logout`
+  revokes the session; password reset sets `users.tokens_revoked_at`, which also
+  invalidates outstanding *access* tokens. Untracked legacy tokens are accepted once.
+- **Every word belongs to a folder**: `POST /words` requires `folder_id`; deleting a
+  folder deletes words not linked to another folder.
+- **Practice mode** (`review?force=true`) sends `practice: true`; ratings on words
+  that aren't due are logged but don't reschedule (`practice_keeps_schedule`).
+- **Stats** take a `tz` query param and bucket by the user's local day in Python
+  (`get_daily_review_counts`), since `reviewed_at` is naive UTC and SQLite lacks tz.
 - **Frontend is dark-only.** `<html class="dark">` + `@custom-variant dark` in
   `globals.css` bind `dark:` classes to that class, not the OS setting. Avoid
   `backdrop-blur`/`blur-*` filters on large or scrolling elements and framer-motion

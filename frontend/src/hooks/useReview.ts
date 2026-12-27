@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { api } from '@/lib/api';
 
 export function useReview(folderId: string) {
@@ -12,8 +13,16 @@ export function useReview(folderId: string) {
   const { data: word, isLoading, refetch } = useQuery({
     queryKey: ['reviewWord', folderId, forceReview],
     queryFn: async () => {
-      const res = await api.get(`/review/folders/${folderId}${forceReview ? '?force=true' : ''}`);
-      return res.data;
+      try {
+        const res = await api.get(`/review/folders/${folderId}${forceReview ? '?force=true' : ''}`);
+        return res.data;
+      } catch (err) {
+        // 404 means "nothing (left) to review". Resolve to null rather than throw:
+        // on a failed refetch react-query keeps the previous data, which left the
+        // just-rated last card on screen to be rated (and rescheduled) again.
+        if (isAxiosError(err) && err.response?.status === 404) return null;
+        throw err;
+      }
     },
     staleTime: 0,
     gcTime: 0,
@@ -25,7 +34,9 @@ export function useReview(folderId: string) {
   const rateMutation = useMutation({
     mutationFn: async (score: number) => {
       if (!word) return;
-      return api.post(`/review`, { word_id: word.id, folder_id: folderId, score });
+      // In practice mode the backend logs ratings on not-yet-due words without
+      // rescheduling them, so cramming doesn't distort the real schedule.
+      return api.post(`/review`, { word_id: word.id, folder_id: folderId, score, practice: forceReview });
     },
     onMutate: () => {
       setIsTransitioning(true);
@@ -63,6 +74,7 @@ export function useReview(folderId: string) {
     sessionCount,
     handleRate,
     isRating: rateMutation.isPending || isTransitioning,
+    forceReview,
     setForceReview
   };
 }

@@ -64,8 +64,9 @@ def test_create_word_with_foreign_folder_leaves_no_orphan(client, test_user, db)
 
 def test_add_word_to_folder_twice_is_idempotent(client, test_user):
     headers = _auth(test_user["token"])
+    home = client.post("/folders", json={"name": "Home"}, headers=headers).json()["id"]
     folder_id = client.post("/folders", json={"name": "Twice"}, headers=headers).json()["id"]
-    word_id = client.post("/words", json=WORD, headers=headers).json()["id"]
+    word_id = client.post(f"/words?folder_id={home}", json=WORD, headers=headers).json()["id"]
 
     for _ in range(2):
         assert client.post(f"/words/folders/{folder_id}/words/{word_id}", headers=headers).status_code == 200
@@ -73,7 +74,14 @@ def test_add_word_to_folder_twice_is_idempotent(client, test_user):
 
 
 def test_create_word_rejects_empty_german(client, test_user):
-    res = client.post("/words", json={**WORD, "german": ""}, headers=_auth(test_user["token"]))
+    headers = _auth(test_user["token"])
+    folder_id = client.post("/folders", json={"name": "Empty"}, headers=headers).json()["id"]
+    res = client.post(f"/words?folder_id={folder_id}", json={**WORD, "german": ""}, headers=headers)
+    assert res.status_code == 422
+
+
+def test_create_word_requires_folder(client, test_user):
+    res = client.post("/words", json=WORD, headers=_auth(test_user["token"]))
     assert res.status_code == 422
 
 

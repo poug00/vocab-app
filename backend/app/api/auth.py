@@ -4,18 +4,11 @@ from datetime import datetime, timedelta, timezone
 import structlog
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.rate_limit import limiter
-from app.core.security import (
-    create_access_token,
-    create_refresh_token,
-    get_current_user,
-    get_password_hash,
-    verify_password,
-)
+from app.core.security import get_current_user, get_password_hash, verify_password
 from app.db.database import get_db
 from app.models.domain import Folder, User
 from app.schemas.user import (
@@ -24,6 +17,13 @@ from app.schemas.user import (
     Token,
     UserCreate,
     UserResponse,
+)
+from app.services.token_service import (
+    InvalidRefreshToken,
+    issue_token_pair,
+    revoke_all_sessions,
+    revoke_session,
+    rotate_refresh_token,
 )
 
 logger = structlog.get_logger()
@@ -57,40 +57,29 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = create_access_token(data={"sub": str(user.id)})
-    refresh_token = create_refresh_token(data={"sub": str(user.id)})
-    return {"access_token": access_token, "refresh_token": refresh_token, "token_type": "bearer"}
+    pair = issue_token_pair(db, user)
+    db.commit()
+    return pair
 
 
 @router.post("/refresh", response_model=Token)
 def refresh_token(refresh_token: str = Body(..., embed=True), db: Session = Depends(get_db)):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate refresh token",
-    )
+    # Rotation: the presented token is revoked and a new one issued in the same
+    # session family; replaying a revoked token revokes the whole family.
     try:
-        payload = jwt.decode(refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        user_id: str = payload.get("sub")
-        token_type: str = payload.get("type")
+        return rotate_refresh_token(db, refresh_token)
+    except InvalidRefreshToken:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate refresh token",
+        )
 
-        if user_id is None or token_type != "refresh":
-            raise credentials_exception
 
-        user = db.query(User).filter(User.id == user_id).first()
-        if user is None:
-            raise credentials_exception
-
-        # Rotate the refresh token on every use so a leaked token has a limited
-        # lifetime and cannot be replayed indefinitely.
-        new_access_token = create_access_token(data={"sub": str(user.id)})
-        new_refresh_token = create_refresh_token(data={"sub": str(user.id)})
-        return {
-            "access_token": new_access_token,
-            "refresh_token": new_refresh_token,
-            "token_type": "bearer",
-        }
-    except JWTError:
-        raise credentials_exception
+@router.post("/logout")
+def logout(refresh_token: str = Body(..., embed=True), db: Session = Depends(get_db)):
+    """Revoke the session the refresh token belongs to. Always succeeds."""
+    revoke_session(db, refresh_token)
+    return {"status": "ok"}
 
 
 @router.post("/forgot-password")
@@ -131,6 +120,8 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
     user.password_hash = get_password_hash(payload.new_password)
     user.reset_token = None
     user.reset_token_expires = None
+    # A password reset usually means the account may be compromised: end every session.
+    revoke_all_sessions(db, user)
     db.commit()
 
     return {"status": "ok", "message": "Password updated successfully."}

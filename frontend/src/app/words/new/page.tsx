@@ -3,9 +3,10 @@ import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useFolders } from '@/hooks/useFolders';
 import { getApiErrorMessage } from '@/lib/utils';
 import Link from 'next/link';
-import { ChevronLeft, Save, Plus, BookOpen, Layers, Languages, Quote } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Save, Plus, BookOpen, Layers, Languages, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,7 +16,13 @@ function NewWordForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
-  const folderId = searchParams.get('folderId');
+  const folderParam = searchParams.get('folderId');
+
+  // Every word must live in a folder. Opened from a folder, use it; opened from the
+  // navbar, let the user pick one (defaulting to the first).
+  const { folders, isLoading: foldersLoading } = useFolders();
+  const [pickedFolderId, setPickedFolderId] = useState('');
+  const folderId = folderParam ?? (pickedFolderId || (folders?.[0] ? String(folders[0].id) : null));
 
   const [partOfSpeech, setPartOfSpeech] = useState('noun');
   const [german, setGerman] = useState('');
@@ -42,6 +49,10 @@ function NewWordForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!folderId) {
+      setError('Bitte wähle zuerst einen Ordner.');
+      return;
+    }
     setLoading(true);
     setError('');
 
@@ -60,12 +71,11 @@ function NewWordForm() {
         praeteritum: partOfSpeech === 'verb' ? praeteritum : ''
       };
 
-      const url = folderId ? `/words?folder_id=${folderId}` : '/words';
-      await api.post(url, payload);
+      await api.post(`/words?folder_id=${folderId}`, payload);
       // Invalidate cached views so the new word/counts show up immediately.
-      if (folderId) queryClient.invalidateQueries({ queryKey: ['folder', folderId] });
+      queryClient.invalidateQueries({ queryKey: ['folder', folderId] });
       queryClient.invalidateQueries({ queryKey: ['folders'] });
-      router.push(folderId ? `/folders/${folderId}` : '/dashboard');
+      router.push(`/folders/${folderId}`);
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Fehler beim Speichern'));
       setLoading(false);
@@ -86,7 +96,7 @@ function NewWordForm() {
   return (
     <div className="p-4 sm:p-8 pb-32">
       <div className="max-w-4xl mx-auto">
-        <Link href={folderId ? `/folders/${folderId}` : '/dashboard'} className="inline-flex items-center gap-2 text-slate-500 hover:text-masculine transition-colors font-black text-[10px] uppercase tracking-widest mb-10 group">
+        <Link href={folderParam ? `/folders/${folderParam}` : '/dashboard'} className="inline-flex items-center gap-2 text-slate-500 hover:text-masculine transition-colors font-black text-[10px] uppercase tracking-widest mb-10 group">
           <div className="p-2 rounded-xl bg-white/5 group-hover:bg-masculine/10 transition-colors">
             <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           </div>
@@ -105,6 +115,32 @@ function NewWordForm() {
           </header>
 
           <form onSubmit={handleSubmit} className="space-y-16">
+            {!folderParam && (
+              <div>
+                <label htmlFor="folder" className={labelClasses}>Ordner</label>
+                {folders?.length ? (
+                  <div className="relative">
+                  <select
+                    id="folder"
+                    value={folderId ?? ''}
+                    onChange={(e) => setPickedFolderId(e.target.value)}
+                    className={cn(inputClasses, "appearance-none cursor-pointer")}
+                  >
+                    {folders.map((f: { id: number; name: string }) => (
+                      <option key={f.id} value={String(f.id)}>{f.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+                  </div>
+                ) : !foldersLoading ? (
+                  <p className="text-slate-400 font-bold px-2">
+                    Du hast noch keinen Ordner.{' '}
+                    <Link href="/dashboard" className="text-masculine hover:underline">Lege zuerst einen an</Link>.
+                  </p>
+                ) : null}
+              </div>
+            )}
+
             <div className="space-y-8">
               <label className={labelClasses}>Wortart wählen</label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
@@ -236,9 +272,15 @@ function NewWordForm() {
               />
             </div>
 
-            <div className="pt-10">
+            <div className="pt-10 space-y-6">
+              {error && (
+                <p role="alert" className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 font-bold text-sm">
+                  {error}
+                </p>
+              )}
               <Button
                 type="submit"
+                disabled={!folderId}
                 isLoading={loading}
                 size="xl"
                 className="w-full shadow-2xl shadow-masculine/20 bg-masculine py-8 text-2xl rounded-[32px]"

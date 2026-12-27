@@ -3,42 +3,31 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BarChart3, TrendingUp, Calendar, Zap, Target } from 'lucide-react';
+import { BarChart3, Sun, Calendar, Zap, Target } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
+
+// Day boundaries follow the user's own timezone, not UTC.
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export const StatsTab = () => {
   const { data: statsRaw, isLoading } = useQuery({
     queryKey: ['reviewStats'],
     queryFn: async () => {
-      const res = await api.get('/review/stats');
-      return res.data;
+      const res = await api.get('/review/stats', { params: { tz: TIME_ZONE } });
+      return res.data as { date: string; count: number }[];
     }
   });
 
+  // The backend returns exactly the last 7 local days, oldest first, zero-filled.
   const fullStats = useMemo(() => {
     if (!statsRaw) return [];
-
-    // Generate the last 7 days including today. The backend groups review logs
-    // by UTC date, so bucket in UTC here too — using local midnight + toISOString
-    // rolls the date back a day in UTC+ timezones and never matches the backend
-    // (which showed 0 reviews for users ahead of UTC).
-    const days = [];
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today);
-      d.setUTCDate(d.getUTCDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-
-      const found = statsRaw.find((s: any) => s.date === dateStr);
-      days.push({
-        date: dateStr,
-        count: found ? found.count : 0,
-        label: d.toLocaleDateString('de-DE', { weekday: 'short', timeZone: 'UTC' })
-      });
-    }
-    return days;
+    return statsRaw.map((s) => ({
+      date: s.date,
+      count: s.count,
+      // Parse YYYY-MM-DD as a calendar date (noon UTC avoids any day rollover).
+      label: new Date(`${s.date}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', timeZone: 'UTC' }),
+    }));
   }, [statsRaw]);
 
   if (isLoading) return (
@@ -49,6 +38,7 @@ export const StatsTab = () => {
   );
 
   const totalReviews = fullStats.reduce((acc, curr) => acc + curr.count, 0);
+  const todayCount = fullStats.length ? fullStats[fullStats.length - 1].count : 0;
   const maxCount = Math.max(...fullStats.map(s => s.count), 5);
   const activeDays = fullStats.filter(s => s.count > 0).length;
 
@@ -74,9 +64,9 @@ export const StatsTab = () => {
         </Card>
 
         <Card className="p-8 border-none shadow-feminine/10 bg-gradient-to-br from-feminine/5 to-transparent">
-          <TrendingUp className="w-8 h-8 text-feminine mb-4" />
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Growth</p>
-          <p className="text-4xl font-black text-slate-900 dark:text-white tabular-nums">+{Math.min(totalReviews, 100)}%</p>
+          <Sun className="w-8 h-8 text-feminine mb-4" />
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Heute</p>
+          <p className="text-4xl font-black text-slate-900 dark:text-white tabular-nums">{todayCount}</p>
         </Card>
       </div>
 
@@ -94,7 +84,7 @@ export const StatsTab = () => {
         <div className="h-72 flex items-end gap-3 sm:gap-8 px-4 border-b border-slate-100 dark:border-white/5 pb-8 relative">
           {fullStats.map((day, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-4 group relative">
-              <div className="relative w-full flex flex-col items-center min-h-[4px]">
+              <div className="relative w-full h-48 flex flex-col items-center justify-end">
                 <AnimatePresence>
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -111,8 +101,9 @@ export const StatsTab = () => {
                   transition={{ delay: i * 0.05, type: 'spring', damping: 20, stiffness: 100 }}
                   className={cn(
                     "w-full max-w-[48px] rounded-t-2xl transition-all relative overflow-hidden group-hover:brightness-110 shadow-lg",
-                    day.count > 0 ? "bg-masculine shadow-masculine/20" : "bg-slate-100 dark:bg-white/5 h-1"
+                    day.count > 0 ? "bg-masculine shadow-masculine/20" : "bg-slate-100 dark:bg-white/5"
                   )}
+                  style={day.count > 0 ? undefined : { minHeight: 4 }}
                 >
                    {day.count > 0 && (
                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />

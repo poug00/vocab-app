@@ -73,9 +73,14 @@ class User(Base):
     reset_token = Column(String, nullable=True, index=True)
     reset_token_expires = Column(DateTime, nullable=True)
 
+    # Tokens (access and refresh) issued before this instant are rejected. Set on
+    # password reset to sign the user out everywhere.
+    tokens_revoked_at = Column(DateTime, nullable=True)
+
     # Relationships for automated cleanup (GDPR compliance)
     folders = relationship("Folder", backref="user", cascade="all, delete-orphan", passive_deletes=True)
     words = relationship("Word", backref="user", cascade="all, delete-orphan", passive_deletes=True)
+    refresh_tokens = relationship("RefreshToken", backref="user", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Folder(Base):
@@ -146,3 +151,20 @@ class ReviewLog(Base):
     folder_id = Column(Integer, ForeignKey("folders.id", ondelete="CASCADE"), index=True)
     score = Column(Integer)
     reviewed_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class RefreshToken(Base):
+    """Server-side record of an issued refresh token, so rotation can revoke it.
+
+    Every login starts a new `family_id`; each rotation issues a new token in the
+    same family and revokes the old one. Presenting an already-revoked token
+    means it was copied, so the whole family (that login session) is revoked.
+    """
+
+    __tablename__ = "refresh_tokens"
+    jti = Column(String(64), primary_key=True)
+    user_id = Column(GUID(), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    family_id = Column(String(64), index=True, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    expires_at = Column(DateTime, nullable=False)
+    revoked_at = Column(DateTime, nullable=True)

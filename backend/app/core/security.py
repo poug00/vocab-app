@@ -42,12 +42,25 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-def create_refresh_token(data: dict) -> str:
+def create_refresh_token(data: dict, jti: Optional[str] = None) -> str:
     to_encode = data.copy()
     now = datetime.now(timezone.utc)
     expire = now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    to_encode.update({"exp": expire, "iat": now, "jti": secrets.token_urlsafe(16), "type": "refresh"})
+    to_encode.update({"exp": expire, "iat": now, "jti": jti or secrets.token_urlsafe(16), "type": "refresh"})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def as_utc(value: datetime) -> datetime:
+    """DateTime columns are stored naive (in UTC); make them comparable with aware datetimes."""
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def issued_before_revocation(payload: dict, user: User) -> bool:
+    """True if the token predates the user's last "sign out everywhere" (e.g. password reset)."""
+    if not user.tokens_revoked_at:
+        return False
+    # `iat` has whole-second precision, so compare at that granularity.
+    return int(payload.get("iat", 0)) < int(as_utc(user.tokens_revoked_at).timestamp())
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
@@ -67,6 +80,6 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise credentials_exception
 
     user = db.query(User).filter(User.id == user_id).first()
-    if user is None:
+    if user is None or issued_before_revocation(payload, user):
         raise credentials_exception
     return user

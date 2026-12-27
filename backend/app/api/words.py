@@ -1,6 +1,4 @@
-from typing import Optional
-
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,15 +14,15 @@ router = APIRouter(prefix="/words", tags=["Words"])
 @router.post("", response_model=WordResponse)
 def create_word(
     word_data: WordCreate,
-    folder_id: Optional[int] = None,
+    # Every word belongs to a folder; a folderless word is unreachable in the UI.
+    folder_id: int = Query(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     # Validate the target folder first so a bad folder_id can't leave an orphaned word behind.
-    if folder_id is not None:
-        folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
-        if not folder:
-            raise HTTPException(status_code=404, detail="Folder not found or access denied")
+    folder = db.query(Folder).filter(Folder.id == folder_id, Folder.user_id == current_user.id).first()
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found or access denied")
 
     # Create base word entry
     new_word = Word(
@@ -47,9 +45,7 @@ def create_word(
     for t_str in word_data.translations:
         db.add(Translation(word_id=new_word.id, translation=t_str))
 
-    # Associate with folder if provided
-    if folder_id is not None:
-        db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
+    db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))
 
     db.commit()
     db.refresh(new_word)
