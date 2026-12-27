@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Check, RotateCw } from 'lucide-react';
 import { useReview } from '@/hooks/useReview';
+import { useFolders } from '@/hooks/useFolders';
 import { useKeyPress } from '@/hooks/useKeyPress';
 import { Flashcard } from '@/components/review/Flashcard';
 import { RatingSystem } from '@/components/review/RatingSystem';
@@ -20,8 +21,17 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
     sessionCount,
     handleRate,
     isRating,
+    forceReview,
     setForceReview
   } = useReview(folderId);
+
+  // Progress = cards done / (done + still due). The folder list is refetched after
+  // every rating, so "still due" tracks reality (an "Again" card comes back).
+  // In practice mode there is no due set, so measure against the folder size.
+  const { folders } = useFolders();
+  const folder = folders?.find((f: { id: number }) => String(f.id) === folderId);
+  const total = forceReview ? folder?.word_count ?? 0 : sessionCount + (folder?.due_count ?? 0);
+  const progress = total > 0 ? Math.min((sessionCount / total) * 100, 100) : 0;
 
   // Keyboard Shortcuts
   useKeyPress(' ', () => !isFlipped && setIsFlipped(true));
@@ -80,14 +90,14 @@ export default function ReviewPage({ params }: { params: Promise<{ folderId: str
         </Link>
         <div className="flex-1 px-6">
           <ProgressBar
-            value={Math.min(sessionCount * 10, 100)}
+            value={progress}
             color="bg-masculine"
             showGlow
             className="bg-slate-900 h-1.5"
           />
         </div>
         <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest tabular-nums">
-          #{sessionCount + 1}
+          {total > 0 ? `${Math.min(sessionCount, total)} / ${total}` : `#${sessionCount + 1}`}
         </div>
       </div>
 
