@@ -45,7 +45,10 @@ services:
       db:
         condition: service_healthy
     # entrypoint.sh runs `alembic upgrade head`, then starts the workers.
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-4}
+    # --forwarded-allow-ips trusts Caddy's X-Forwarded-For so request.client is
+    # the real visitor (rate limiting is keyed on it). Safe because the backend
+    # is only reachable through Caddy on the internal network.
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-4} --proxy-headers --forwarded-allow-ips=*
     expose:
       - "8000"
 

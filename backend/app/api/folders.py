@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, selectinload
 
@@ -9,6 +9,7 @@ from app.core.security import get_current_user
 from app.db.database import get_db
 from app.models.domain import Folder, ReviewState, Translation, User, Word, word_folder
 from app.schemas.folder import FolderCreate, FolderResponse, FolderWithWords
+from app.schemas.word import MAX_IMPORT_WORDS, WordCreate
 
 router = APIRouter(prefix="/folders", tags=["Folders"])
 
@@ -202,7 +203,7 @@ def export_folder(folder_id: int, db: Session = Depends(get_db), current_user: U
 @router.post("/{folder_id}/import")
 def import_words(
     folder_id: int,
-    import_data: List[dict],
+    import_data: List[WordCreate] = Body(..., max_length=MAX_IMPORT_WORDS),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -211,23 +212,11 @@ def import_words(
         raise HTTPException(status_code=404, detail="Folder not found")
 
     for word_data in import_data:
-        new_word = Word(
-            user_id=current_user.id,
-            german=word_data.get("german"),
-            article=word_data.get("article"),
-            plural=word_data.get("plural"),
-            part_of_speech=word_data.get("part_of_speech"),
-            example=word_data.get("example"),
-            note=word_data.get("note"),
-            is_separable=word_data.get("is_separable", False),
-            is_reflexive=word_data.get("is_reflexive", False),
-            perfekt=word_data.get("perfekt"),
-            praeteritum=word_data.get("praeteritum"),
-        )
+        new_word = Word(user_id=current_user.id, **word_data.model_dump(exclude={"translations"}))
         db.add(new_word)
         db.flush()
 
-        for t_str in word_data.get("translations", []):
+        for t_str in word_data.translations:
             db.add(Translation(word_id=new_word.id, translation=t_str))
 
         db.execute(word_folder.insert().values(word_id=new_word.id, folder_id=folder_id))

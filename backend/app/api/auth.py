@@ -2,12 +2,13 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 import structlog
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.rate_limit import limiter
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -30,7 +31,8 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/register", response_model=UserResponse)
-def register(user: UserCreate, db: Session = Depends(get_db)):
+@limiter.limit(settings.AUTH_RATE_LIMIT)
+def register(request: Request, user: UserCreate, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.email == user.email).first()
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -45,7 +47,8 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=Token)
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+@limiter.limit(settings.AUTH_RATE_LIMIT)
+def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == form_data.username).first()
     if not user or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
@@ -91,8 +94,9 @@ def refresh_token(refresh_token: str = Body(..., embed=True), db: Session = Depe
 
 
 @router.post("/forgot-password")
-def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == request.email).first()
+@limiter.limit(settings.AUTH_RATE_LIMIT)
+def forgot_password(request: Request, payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == payload.email).first()
     if not user:
         # To prevent email enumeration, return success even if user not found
         return {"status": "ok", "message": "If an account exists, a reset link has been generated."}
@@ -111,10 +115,11 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
 
 
 @router.post("/reset-password")
-def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.AUTH_RATE_LIMIT)
+def reset_password(request: Request, payload: ResetPasswordRequest, db: Session = Depends(get_db)):
     user = (
         db.query(User)
-        .filter(User.reset_token == request.token, User.reset_token_expires > datetime.now(timezone.utc))
+        .filter(User.reset_token == payload.token, User.reset_token_expires > datetime.now(timezone.utc))
         .first()
     )
 
@@ -123,7 +128,7 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
 
     # Strong password validation is already in the schema if used,
     # but here we manually hash the new one
-    user.password_hash = get_password_hash(request.new_password)
+    user.password_hash = get_password_hash(payload.new_password)
     user.reset_token = None
     user.reset_token_expires = None
     db.commit()

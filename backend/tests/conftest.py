@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
+from app.core.rate_limit import limiter
 from app.db.database import Base, get_db
 from app.main import app
 
@@ -24,6 +25,10 @@ def set_sqlite_pragma(dbapi_connection, connection_record):
 
 
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Every TestClient request comes from the same address, so rate limiting would
+# make unrelated tests flaky. Tests that exercise it re-enable it explicitly.
+limiter.enabled = False
 
 
 @pytest.fixture(scope="function")

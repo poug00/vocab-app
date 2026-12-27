@@ -33,7 +33,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://vocab_user:vocab_password@localhost:5432/vocab_db"
 
     # Rate Limiting
+    RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_PER_MINUTE: int = 60
+    # Stricter limit for credential endpoints (login, register, password reset).
+    AUTH_RATE_LIMIT: str = "10/minute"
 
     # Error Monitoring
     SENTRY_DSN: Optional[str] = None

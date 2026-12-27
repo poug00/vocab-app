@@ -9,6 +9,22 @@ on:
 jobs:
   backend-tests:
     runs-on: ubuntu-latest
+    services:
+      # Used by tests/test_migrations.py to validate the real Alembic schema;
+      # the rest of the suite runs on SQLite.
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: migrations
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d migrations"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
@@ -24,6 +40,7 @@ jobs:
         run: |
           cd backend
           export DATABASE_URL="sqlite:///./test.db"
+          export MIGRATIONS_DATABASE_URL="postgresql://ci:ci@localhost:5432/migrations"
           pytest
 
   lint-check:
