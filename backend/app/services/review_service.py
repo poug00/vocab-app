@@ -1,11 +1,13 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import date, datetime, timedelta, timezone
+from typing import List, Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.domain import ReviewState, Word, word_folder
+from app.core.security import as_utc
+from app.models.domain import Folder, ReviewLog, ReviewState, Word, word_folder
 
 # --- Spaced Repetition Scheduling (SM-2 inspired) ---------------------------
 #
@@ -77,6 +79,54 @@ def schedule_review(state: Optional[ReviewState], score: int, now: datetime) -> 
         interval_days=interval_days,
         ease_factor=ease,
     )
+
+
+def practice_keeps_schedule(state: Optional[ReviewState], practice: bool, now: datetime) -> bool:
+    """Whether a rating should leave the SRS schedule untouched.
+
+    Practice mode lets users drill words that aren't due yet. Rescheduling those
+    from a cram session would distort the real schedule (e.g. a "Perfect" on a
+    word due tomorrow would push it out by weeks), so such ratings are only
+    logged. Words that are new or already due are scheduled normally either way.
+    """
+    if not practice or state is None or state.next_review is None:
+        return False
+    return as_utc(state.next_review) > now
+
+
+def resolve_timezone(name: Optional[str]) -> ZoneInfo:
+    try:
+        return ZoneInfo(name) if name else ZoneInfo("UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def get_daily_review_counts(
+    db: Session, user_id, tz: ZoneInfo, days: int = 7, now: Optional[datetime] = None
+) -> List[dict]:
+    """Review counts per calendar day in the user's timezone, oldest first, zero-filled.
+
+    Bucketed in Python rather than SQL: reviewed_at is stored as naive UTC and
+    SQLite (tests) has no timezone support. A week of review timestamps is small.
+    """
+    now = now or datetime.now(timezone.utc)
+    today: date = now.astimezone(tz).date()
+    start_day = today - timedelta(days=days - 1)
+    # Local midnight of the first day, expressed in UTC (naive, like the column).
+    window_start = datetime.combine(start_day, datetime.min.time(), tzinfo=tz).astimezone(timezone.utc)
+
+    rows = (
+        db.query(ReviewLog.reviewed_at)
+        .join(Folder, ReviewLog.folder_id == Folder.id)
+        .filter(Folder.user_id == user_id, ReviewLog.reviewed_at >= window_start.replace(tzinfo=None))
+        .all()
+    )
+    counts = {start_day + timedelta(days=i): 0 for i in range(days)}
+    for (reviewed_at,) in rows:
+        local_day = as_utc(reviewed_at).astimezone(tz).date()
+        if local_day in counts:
+            counts[local_day] += 1
+    return [{"date": d.isoformat(), "count": c} for d, c in counts.items()]
 
 
 def get_next_word_for_review(db: Session, folder_id: int, force: bool = False):

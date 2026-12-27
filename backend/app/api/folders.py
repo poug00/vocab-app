@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Body, Depends, HTTPException
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.security import get_current_user
@@ -161,7 +161,23 @@ def delete_folder(folder_id: int, db: Session = Depends(get_db), current_user: U
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
 
+    # Words live in folders, so deleting a folder deletes its words (as the UI
+    # promises) — except words also linked to another folder, which stay there.
+    # Otherwise they'd be orphaned: unreachable from the UI and the data export.
+    in_other_folder = select(word_folder.c.word_id).where(word_folder.c.folder_id != folder_id)
+    exclusive_word_ids = [
+        word_id
+        for (word_id,) in db.execute(
+            select(word_folder.c.word_id).where(
+                word_folder.c.folder_id == folder_id, word_folder.c.word_id.not_in(in_other_folder)
+            )
+        )
+    ]
+
     db.delete(folder)
+    if exclusive_word_ids:
+        # Translations, review states and logs go with them via ON DELETE CASCADE.
+        db.query(Word).filter(Word.id.in_(exclusive_word_ids)).delete(synchronize_session=False)
     db.commit()
     return {"status": "deleted"}
 
