@@ -84,7 +84,7 @@ function NewWordForm() {
   ];
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 bg-[#020617] pb-32">
+    <div className="p-4 sm:p-8 pb-32">
       <div className="max-w-4xl mx-auto">
         <Link href={folderId ? `/folders/${folderId}` : '/dashboard'} className="inline-flex items-center gap-2 text-slate-500 hover:text-masculine transition-colors font-black text-[10px] uppercase tracking-widest mb-10 group">
           <div className="p-2 rounded-xl bg-white/5 group-hover:bg-masculine/10 transition-colors">

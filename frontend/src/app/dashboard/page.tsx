@@ -44,7 +44,7 @@ export default function DashboardPage() {
 
   if (isLoading && folderList.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#020617]">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-6">
           <div className="relative">
             <div className="w-12 h-12 border-4 border-masculine/10 rounded-full" />
@@ -57,7 +57,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] selection:bg-masculine selection:text-white pb-32">
+    <div className="selection:bg-masculine selection:text-white pb-32">
       {/* Logout Overlay */}
       <AnimatePresence>
         {isLoggingOut && (
@@ -90,7 +90,7 @@ export default function DashboardPage() {
         variants={containerVariants}
         className="p-4 sm:p-8 max-w-7xl mx-auto space-y-12"
       >
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bg-white/5 dark:bg-slate-900/50 backdrop-blur-xl p-6 rounded-[32px] border border-white/5 shadow-2xl">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bg-white/5 dark:bg-slate-900/50 p-6 rounded-[32px] border border-white/5 shadow-2xl">
           <div className="flex items-center gap-5">
             <motion.div
               whileHover={{ scale: 1.05, rotate: 5 }}
@@ -171,7 +171,6 @@ export default function DashboardPage() {
                     <motion.div
                       key={folder.id}
                       variants={itemVariants}
-                      layout
                     >
                       <FolderCard
                         folder={folder}

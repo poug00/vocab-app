@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { X, Upload, FileJson, AlertCircle } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/utils';
 
 interface ImportWordsModalProps {
   folderId: string;
@@ -20,21 +21,30 @@ export const ImportWordsModal = ({ folderId, isOpen, onClose, onSuccess }: Impor
   const handleImport = async () => {
     setIsLoading(true);
     setError(null);
+    let wordsToImport: unknown;
     try {
       const data = JSON.parse(importData);
-      if (!Array.isArray(data)) {
-        throw new Error('Import-Daten müssen ein Array von Wörtern sein.');
-      }
+      // Accept a plain array, or the folder export format ({ folder_name, words: [...] }).
+      wordsToImport = Array.isArray(data) ? data : data?.words;
+    } catch {
+      setError('Ungültiges JSON-Format. Bitte überprüfe deine Daten.');
+      setIsLoading(false);
+      return;
+    }
 
-      // If it's the export format we generated, it has a "words" key
-      const wordsToImport = (data as any).words || data;
+    if (!Array.isArray(wordsToImport)) {
+      setError('Import-Daten müssen ein Array von Wörtern oder ein Ordner-Export sein.');
+      setIsLoading(false);
+      return;
+    }
 
+    try {
       await api.post(`/folders/${folderId}/import`, wordsToImport);
       onSuccess();
       onClose();
       setImportData('');
-    } catch (err: any) {
-      setError(err.message || 'Ungültiges JSON-Format. Bitte überprüfe deine Daten.');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Import fehlgeschlagen. Bitte überprüfe deine Daten.'));
     } finally {
       setIsLoading(false);
     }

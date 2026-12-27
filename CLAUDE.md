@@ -49,6 +49,21 @@ docker-compose.prod.yml    # production
 - **Migrations target Postgres.** The initial migration uses Postgres's native `UUID`,
   so `alembic upgrade` does not run on SQLite. Validate migrations against a real
   Postgres container.
+- **Models and migrations can drift silently.** Relationships use `passive_deletes=True`,
+  so deletes rely on `ON DELETE CASCADE` in the *database*. `create_all` (tests) takes
+  that from the models, but prod only gets what migrations create — the original
+  migrations lacked it and every delete of reviewed data 500'd in prod.
+  `tests/test_migrations.py` runs `alembic upgrade head` on a real Postgres and checks
+  this; it is skipped unless `MIGRATIONS_DATABASE_URL` is set (CI sets it). Any new FK
+  needs `ondelete="CASCADE"` in both the model and the migration.
+- **Rate limiting** (`core/rate_limit.py`): `SlowAPIMiddleware` applies
+  `RATE_LIMIT_PER_MINUTE` to every route; auth routes add `AUTH_RATE_LIMIT`. Keyed on
+  client IP, which needs uvicorn `--proxy-headers --forwarded-allow-ips` behind Caddy.
+  Disabled in tests via `conftest.py`; re-enable per test with `limiter.enabled = True`.
+- **Frontend is dark-only.** `<html class="dark">` + `@custom-variant dark` in
+  `globals.css` bind `dark:` classes to that class, not the OS setting. Avoid
+  `backdrop-blur`/`blur-*` filters on large or scrolling elements and framer-motion
+  `layout` on list items — they were the main source of jank on low-end devices.
 - **`GUID` TypeDecorator** (models/domain.py) makes UUIDs work on both Postgres and
   SQLite so the ORM/tests are cross-dialect even though migrations are Postgres-only.
 - **SRS lives in `review_service.schedule_review`.** First graded review uses a base

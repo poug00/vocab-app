@@ -33,7 +33,7 @@ export const RatingSystem = ({ onRate, isVisible }: RatingSystemProps) => {
                 transition={{ delay: i * 0.05 }}
                 onClick={() => onRate(score.value)}
                 className={`
-                  group relative flex flex-col items-center justify-center py-5 sm:py-7 rounded-[28px] font-black transition-all hover:scale-110 active:scale-95 border border-white/10 backdrop-blur-md text-slate-900
+                  group relative flex flex-col items-center justify-center py-5 sm:py-7 rounded-[28px] font-black transition-all hover:scale-110 active:scale-95 border border-white/10 text-slate-900
                   ${score.color}
                 `}
               >

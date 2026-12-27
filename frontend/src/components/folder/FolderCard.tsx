@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { motion } from 'framer-motion';
 import { Book, Clock, GraduationCap, ChevronRight, Edit2, Trash2 } from 'lucide-react';
 import { memo, useState } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
@@ -51,13 +50,9 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
   return (
     <>
       <Link href={`/folders/${folder.id}`} className="block h-full group focus:outline-none focus-visible:ring-4 focus-visible:ring-masculine rounded-[32px] transition-all">
-        <motion.div
-          whileHover={{ y: -8, scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="h-full"
-        >
+        <div className="h-full transition-transform duration-200 ease-out group-hover:-translate-y-2 group-hover:scale-[1.02] group-active:scale-[0.98]">
           <Card className="relative overflow-hidden h-full flex flex-col p-8 border-2 border-transparent group-hover:border-masculine/10 transition-all shadow-lg bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-800/50">
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-masculine/10 rounded-full blur-3xl group-hover:bg-masculine/20 transition-colors" />
+            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[radial-gradient(circle,rgba(94,137,237,0.18)_0%,transparent_70%)] opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
             <div className="flex justify-between items-start mb-8 relative z-10">
               <div className="flex gap-2">
@@ -136,7 +131,7 @@ export const FolderCard = memo(({ folder, onRename, onDelete }: FolderCardProps)
               />
             </div>
           </Card>
-        </motion.div>
+        </div>
       </Link>
 
       <Dialog
